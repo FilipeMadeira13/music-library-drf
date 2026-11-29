@@ -1,3 +1,5 @@
+import secrets
+
 from django.urls import reverse
 from django.contrib.auth.models import User
 from rest_framework import status
@@ -8,12 +10,14 @@ from rest_framework.authtoken.models import Token
 class LoginTests(APITestCase):
     def setUp(self) -> None:
         self.url = reverse("api_token")
-        self.user = User.objects.create_user(username="teste", password="teste123")
+        # Senha gerada a cada execução: só existe no banco de teste e não fica no código.
+        self.senha = secrets.token_urlsafe(12)
+        self.user = User.objects.create_user(username="teste", password=self.senha)
 
     # Com credenciais válidas → 200 com {"token": "<chave>"}.
     def test_login_com_credenciais_corretas_retorna_token(self):
         resposta = self.client.post(
-            self.url, {"username": "teste", "password": "teste123"}, format="json"
+            self.url, {"username": "teste", "password": self.senha}, format="json"
         )
 
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
@@ -24,7 +28,7 @@ class LoginTests(APITestCase):
 
     # Duas chamadas com o mesmo usuário devolvem o mesmo token.
     def test_dois_logins_devolvem_o_mesmo_token(self):
-        dados = {"username": "teste", "password": "teste123"}
+        dados = {"username": "teste", "password": self.senha}
 
         primeira_chamada = self.client.post(self.url, dados, format="json")
         segunda_chamada = self.client.post(self.url, dados, format="json")
@@ -36,7 +40,7 @@ class LoginTests(APITestCase):
     def test_login_com_senha_errada_retorna_400(self):
         resposta = self.client.post(
             self.url,
-            {"username": "teste", "password": "senha_errada123"},
+            {"username": "teste", "password": self.senha + "_errada"},
             format="json",
         )
 

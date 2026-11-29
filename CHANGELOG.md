@@ -15,6 +15,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - `docs/adr/0003-stubs-de-tipagem.md` (aceito): stubs só para o editor, sem `mypy`.
 
 ### Alterado
+- T04: `LoginTests` gera a senha do usuário de teste com `secrets.token_urlsafe` em vez de um literal (alerta de falso positivo do GitGuardian no PR #4).
 - Docs: "Estado atual" e instalação dos stubs no README; status da T04 e CA cumpridos no BACKLOG; `requirements-dev.txt` no CLAUDE.md; "Onde paramos" no progresso.md.
 
 ### Removido
