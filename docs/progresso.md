@@ -17,9 +17,10 @@ Atualize ao encerrar cada sessão (a entrada mais recente fica no topo).
 - **T02** – `864ae6a` lê `DJANGO_SECRET_KEY` do ambiente (PR #1, merge `7e9b12f`).
 
 ### Onde paramos
-- `main` limpo e sincronizado com `origin/main`. E0 com T01–T03 prontas; falta a T04.
-- `setup/urls.py` só tem `admin/`; ainda não há rotas `/api/`.
-- `biblioteca/` ainda sem models; `python manage.py test` roda **0 testes**.
+- T04 implementada sem commit, na branch `t04-token` (criada a partir de `t03-docs-progresso`, que leva junto o commit `77675e7`): `POST /api/token/` em `setup/urls.py` e 4 testes em `LoginTests`; `python manage.py test` passa.
+- Stubs de tipagem movidos para `requirements-dev.txt`, só para o editor, sem `mypy` (ADR 0003, aceita).
+- Todos os CA da T04 cobertos por testes (o teste "sem campos" posta `{}` e confere `username` e `password`); falta o commit.
+- `biblioteca/` ainda sem models.
 
 ### Próximos passos
 1. **T04 – Endpoint do token**: branch `t04-token`; `POST /api/token/` com `obtain_auth_token` em `setup/urls.py`; testes em `biblioteca/tests.py` para os 4 CA (200 com token, mesmo token em duas chamadas, senha errada → 400, sem campos → 400 com `username` e `password`, mensagens em português).

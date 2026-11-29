@@ -22,14 +22,15 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-11-27. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-11-28. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
 | T01, T02 | Concluídas (PR #1) |
 | T03 | Concluída (PR #2) |
-| T04 | **Próxima** |
-| T05–T24 | A fazer |
+| T04 | Concluída (falta commitar, branch `t04-token`) |
+| T05 | **Próxima** |
+| T06–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -77,11 +78,11 @@ Em `INSTALLED_APPS`: `rest_framework`, `rest_framework.authtoken`, `django_filte
 
 `POST /api/token/` com `username` e `password`, usando `obtain_auth_token`.
 
-- [ ] Com credenciais válidas → 200 com `{"token": "<chave>"}`.
-- [ ] Duas chamadas com o mesmo usuário devolvem o mesmo token.
-- [ ] Com senha errada → 400.
-- [ ] Sem campos → 400, indicando `username` e `password`.
-- [ ] Os testes cobrem esses casos.
+- [x] Com credenciais válidas → 200 com `{"token": "<chave>"}`.
+- [x] Duas chamadas com o mesmo usuário devolvem o mesmo token.
+- [x] Com senha errada → 400.
+- [x] Sem campos → 400, indicando `username` e `password`.
+- [x] Os testes cobrem esses casos.
 
 ---
 
