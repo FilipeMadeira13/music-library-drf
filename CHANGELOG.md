@@ -6,6 +6,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 ## [Não lançado]
 
 ### Adicionado
+- Skill `/encerrar-sessao` (`.claude/skills/encerrar-sessao/`) para fechar a sessão atualizando progresso, BACKLOG, CLAUDE.md e ADRs.
+
+### Alterado
+- CLAUDE.md aponta para `/encerrar-sessao` ao encerrar a sessão.
+- Pasta das ADRs renomeada de `docs/adr/` para `docs/decisoes/` (o conteúdo das ADRs 0001–0003 não mudou); referências atualizadas no README, CLAUDE.md e nas skills. Os caminhos `docs/adr/...` nas entradas antigas deste CHANGELOG ficam como registro histórico.
+- `.claude/skills/` passa a ser versionada; o README lista as skills e o `.gitignore` ignora `.claude/settings.local.json`.
+
+## T04 – Endpoint para obter o token – 2026-11-28
+
+### Adicionado
 - `docs/progresso.md` com o diário das sessões.
 - `docs/adr/0002-fuso-local-e-pt-br.md` (aceito).
 - Seção "Status" no BACKLOG.

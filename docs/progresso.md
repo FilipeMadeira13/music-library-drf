@@ -1,32 +1,34 @@
 # Progresso
 
 Diário curto das sessões: o que foi feito, onde paramos e o que vem depois.
-Atualize ao encerrar cada sessão (a entrada mais recente fica no topo).
+Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill `/encerrar-sessao` faz isso.
 
-## 2026-11-27
+## 2026-11-28
 
 ### Feito
-- **T03 – Configurar o DRF** concluída e mergeada em `main` (PR #2, merge `d139af6`).
-  - `573733f` T03: configura o DRF — `INSTALLED_APPS`, `REST_FRAMEWORK` global, `pt-br` e `America/Fortaleza` (RNF08), chave vazia → `ImproperlyConfigured`; ajustes em REQUIREMENTS e BACKLOG.
-  - `23ee712` T03: adiciona CLAUDE.md, CHANGELOG e ADR 0001.
-- ADR 0002 escrita para registrar a escolha de fuso/idioma e do `timezone.localdate().year` (já aplicada em `573733f`).
-- Status das tarefas adicionado ao BACKLOG.
+- **T04 – Endpoint do token** concluída e mergeada em `main` (PR #4, merge `9af4ca8`).
+  - `829b7c4` T04: adiciona o endpoint do token — `POST /api/token/` (`obtain_auth_token`) em `setup/urls.py` e 4 testes em `LoginTests`; stubs de tipagem movidos para `requirements-dev.txt`.
+  - `ee6b437` T04: gera a senha dos testes com `secrets` (falso positivo do GitGuardian no PR #4).
+- ADR 0003 (aceita): stubs de tipagem só para o editor, sem `mypy`.
+- Skill `/encerrar-sessao` criada em `.claude/skills/encerrar-sessao/` (sem commit).
+- Pasta das ADRs renomeada para `docs/decisoes/` (sem commit).
 
-### Anteriores (2026-11-26)
-- **T01** – `d768eac` first commit; `128e7df` move `SECRET_KEY` para `.env` e adiciona README.
-- **T02** – `864ae6a` lê `DJANGO_SECRET_KEY` do ambiente (PR #1, merge `7e9b12f`).
+### Anteriores
+- **2026-11-27** – T03: `573733f` configura o DRF; `23ee712` CLAUDE.md, CHANGELOG e ADR 0001 (PR #2, merge `d139af6`); `77675e7` progresso.md, status no BACKLOG e ADR 0002 (PR #3, merge `4662b63`).
+- **2026-11-26** – T01: `d768eac` first commit; `128e7df` `SECRET_KEY` no `.env` e README. T02: `864ae6a` lê `DJANGO_SECRET_KEY` do ambiente (PR #1, merge `7e9b12f`).
 
 ### Onde paramos
-- T04 implementada sem commit, na branch `t04-token` (criada a partir de `t03-docs-progresso`, que leva junto o commit `77675e7`): `POST /api/token/` em `setup/urls.py` e 4 testes em `LoginTests`; `python manage.py test` passa.
-- Stubs de tipagem movidos para `requirements-dev.txt`, só para o editor, sem `mypy` (ADR 0003, aceita).
-- Todos os CA da T04 cobertos por testes (o teste "sem campos" posta `{}` e confere `username` e `password`); falta o commit.
+- Na branch `docs-encerra-sessao-11-28` (a partir de `main` em `9af4ca8`), sem commit. `python manage.py test`: 4 testes, OK.
+- E0 (T01–T04) concluída.
+- `.claude/skills/` (`sincronizar-docs` e `encerrar-sessao`) será versionada no próximo commit.
 - `biblioteca/` ainda sem models.
 
 ### Próximos passos
-1. **T04 – Endpoint do token**: branch `t04-token`; `POST /api/token/` com `obtain_auth_token` em `setup/urls.py`; testes em `biblioteca/tests.py` para os 4 CA (200 com token, mesmo token em duas chamadas, senha errada → 400, sem campos → 400 com `username` e `password`, mensagens em português).
-2. Depois, E1: T05 (model `Artista`) → T06 → T07 → T08.
+1. **T05 – Model `Artista`**: branch `t05-artista`; campo `nome`, `UniqueConstraint(Lower("nome"))`, `Meta.ordering = ["nome"]`; CA: migração aplicada, `str(artista)` devolve o nome, "Radiohead" + "radiohead" no ORM → `IntegrityError`.
+2. Depois, E1: T06 (CRUD `/api/artistas/`) → T07 (validar nome) → T08 (exigir token).
 
 ### Dúvidas em aberto
-- **Pasta das ADRs:** o pedido de hoje citou `docs/decisoes/`, mas o projeto usa `docs/adr/`. Mantida `docs/adr/`; confirmar se é para renomear.
-- **Testes da T03:** os CA foram conferidos por comando (`migrate`, `check`), sem teste automatizado. Vale um teste simples de configuração (ex.: `REST_FRAMEWORK` e `LANGUAGE_CODE`) ou basta a conferência manual?
-- **Branches locais** `t02-secret-key` e `t03-drf` já mergeadas: apagar ou manter?
+- **Testes da T03:** aprovado escrever um teste de configuração; ainda não foi escrito.
+- ~~Pasta das ADRs~~: resolvida, renomeada para `docs/decisoes/`.
+- ~~Skills no git~~: resolvida, `.claude/skills/` será versionada (projeto de portfólio).
+- ~~Branches locais `t02-secret-key` e `t03-drf`~~: resolvida, já foram apagadas (só resta `main`).

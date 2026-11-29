@@ -51,6 +51,7 @@ python manage.py test
 | `biblioteca/` | App com os modelos e a API |
 | `docs/REQUIREMENTS.md` | Requisitos funcionais |
 | `docs/BACKLOG.md` | Tarefas, decisões e critérios de aceite |
-| `docs/adr/` | Registros de decisões de arquitetura |
+| `docs/decisoes/` | Registros de decisões de arquitetura |
 | `CHANGELOG.md` | Mudanças por tarefa |
 | `CLAUDE.md` | Instruções para o Claude Code |
+| `.claude/skills/` | Skills do Claude Code: `/encerrar-sessao` e `/sincronizar-docs` |
