@@ -30,6 +30,7 @@ Esses dois arquivos são a fonte da verdade. Se algo aqui conflitar com eles, va
 
 - Python + Django 6.1 + DRF + django-filter + python-dotenv. Banco SQLite (`db.sqlite3`). Só roda localmente.
 - Dependências fixadas em `requirements.txt`; adicione novas lá com versão exata.
+- Ferramentas só de desenvolvimento (stubs de tipagem para o editor) ficam em `requirements-dev.txt`, que inclui o `requirements.txt` (ADR 0003).
 
 ```bash
 source .venv/bin/activate          # ou o virtualenv local

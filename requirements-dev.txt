@@ -1,0 +1,8 @@
+-r requirements.txt
+
+# Stubs de tipagem para o editor (ADR 0003). Não são necessários para rodar a API.
+django-stubs==6.1.2
+django-stubs-ext==6.1.2
+djangorestframework-stubs==3.18.2
+types-PyYAML==6.0.12.20261122
+typing_extensions==4.16.0

@@ -9,6 +9,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - `docs/progresso.md` com o diário das sessões.
 - `docs/adr/0002-fuso-local-e-pt-br.md` (aceito).
 - Seção "Status" no BACKLOG.
+- T04: rota `POST /api/token/` (`obtain_auth_token`, nome `api_token`) em `setup/urls.py`.
+- T04: testes `LoginTests` (token com credenciais válidas, mesmo token em duas chamadas, senha errada → 400, campos ausentes → 400 indicando `username` e `password`).
+- `requirements-dev.txt` com os stubs de tipagem para o editor (`django-stubs`, `django-stubs-ext`, `djangorestframework-stubs`, `types-PyYAML`, `typing_extensions`); o `requirements.txt` continua só com o que a API precisa.
+- `docs/adr/0003-stubs-de-tipagem.md` (aceito): stubs só para o editor, sem `mypy`.
+
+### Alterado
+- Docs: "Estado atual" e instalação dos stubs no README; status da T04 e CA cumpridos no BACKLOG; `requirements-dev.txt` no CLAUDE.md; "Onde paramos" no progresso.md.
+
+### Removido
+- Docstring padrão do `startproject` em `setup/urls.py`.
 
 ## T03 – Configurar o DRF – 2026-11-27
 
