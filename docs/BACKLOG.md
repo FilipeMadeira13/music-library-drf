@@ -28,7 +28,7 @@ Atualizado em 2026-11-28. Detalhes de cada sessão em [progresso.md](progresso.m
 |---|---|
 | T01, T02 | Concluídas (PR #1) |
 | T03 | Concluída (PR #2) |
-| T04 | Concluída (falta commitar, branch `t04-token`) |
+| T04 | Concluída (PR #4) |
 | T05 | **Próxima** |
 | T06–T24 | A fazer |
 
