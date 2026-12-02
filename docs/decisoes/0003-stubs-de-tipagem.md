@@ -1,4 +1,4 @@
-# ADR 0003 – Stubs de tipagem no `requirements.txt`
+# ADR 0003 – Stubs de tipagem em `requirements-dev.txt`
 
 - **Status:** Aceito
 - **Data:** 2026-11-28

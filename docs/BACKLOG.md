@@ -65,7 +65,7 @@ Criar o virtualenv, o projeto Django, o app `biblioteca` e o `requirements.txt` 
 ### T03 – Configurar o DRF
 **Requisitos:** RNF04, RNF08 · **Depende de:** T01
 
-Em `INSTALLED_APPS`: `rest_framework`, `rest_framework.authtoken`, `django_filters` e `biblioteca`. Em `REST_FRAMEWORK`: `TokenAuthentication`, `IsAuthenticated`, `PageNumberPagination` com `PAGE_SIZE = 20`, `DjangoFilterBackend` e `OrderingFilter`.
+Em `INSTALLED_APPS`: `rest_framework`, `rest_framework.authtoken`, `django_filters` e `biblioteca.apps.BibliotecaConfig`. Em `REST_FRAMEWORK`: `TokenAuthentication`, `IsAuthenticated`, `PageNumberPagination` com `PAGE_SIZE = 20`, `DjangoFilterBackend` e `OrderingFilter`.
 
 - [x] `python manage.py migrate` cria a tabela `authtoken_token`.
 - [x] `TokenAuthentication` é a única classe de autenticação padrão.
