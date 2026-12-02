@@ -18,9 +18,9 @@ Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill
 - **2026-11-26** – T01: `d768eac` first commit; `128e7df` `SECRET_KEY` no `.env` e README. T02: `864ae6a` lê `DJANGO_SECRET_KEY` do ambiente (PR #1, merge `7e9b12f`).
 
 ### Onde paramos
-- Na branch `docs-encerra-sessao-11-28` (a partir de `main` em `9af4ca8`), sem commit. `python manage.py test`: 4 testes, OK.
+- Na branch `docs-encerra-sessao-11-28`; o commit `06af99b` (progresso, status, CHANGELOG, ADRs renomeadas e skills) já está em `main`. `python manage.py test`: 4 testes, OK.
 - E0 (T01–T04) concluída.
-- `.claude/skills/` (`sincronizar-docs` e `encerrar-sessao`) será versionada no próximo commit.
+- `.claude/skills/` (`sincronizar-docs` e `encerrar-sessao`) versionada em `06af99b`.
 - `biblioteca/` ainda sem models.
 
 ### Próximos passos
