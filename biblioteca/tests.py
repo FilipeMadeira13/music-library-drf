@@ -1,10 +1,14 @@
 import secrets
 
+from django.db import IntegrityError, transaction
+from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
 from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework.authtoken.models import Token
+
+from biblioteca.models import Artista
 
 
 class LoginTests(APITestCase):
@@ -55,3 +59,17 @@ class LoginTests(APITestCase):
         self.assertEqual(resposta.data['username'][0], 'Este campo é obrigatório.')
         self.assertEqual(resposta.data['password'][0], 'Este campo é obrigatório.')
         self.assertFalse(Token.objects.exists())
+
+class ArtistaTests(TestCase):
+    def setUp(self) -> None:
+        Artista.objects.create(nome='Radiohead')
+
+    def test_nome_duplicado_levanta_erro_de_integridade(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Artista.objects.create(nome='radiohead')
+
+    def test_string_do_artista_retorna_nome(self):
+        artista = Artista.objects.get(nome='Radiohead')
+
+        self.assertEqual(str(artista), 'Radiohead')

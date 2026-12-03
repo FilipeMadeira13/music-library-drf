@@ -19,18 +19,20 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | `?sem_nota=false` | Devolve só os álbuns com nota. |
 | Campo de ordenação do ano | `ano_lancamento`. |
 | `?artista=<id>` inexistente | Responde 400. |
+| Tamanho dos textos | `max_length`: `Artista.nome` = 200, `Album.titulo` = 200, `Album.genero` = 100. Acima disso, a API responde 400 no campo. |
 
 ## Status
 
-Atualizado em 2026-11-28. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-03. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
 | T01, T02 | Concluídas (PR #1) |
 | T03 | Concluída (PR #2) |
 | T04 | Concluída (PR #4) |
-| T05 | **Próxima** |
-| T06–T24 | A fazer |
+| T05 | Em andamento (CA cumpridos, falta commit/PR) |
+| T06 | **Próxima** |
+| T07–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -91,11 +93,11 @@ Em `INSTALLED_APPS`: `rest_framework`, `rest_framework.authtoken`, `django_filte
 ### T05 – Model `Artista`
 **Requisitos:** RF01, RF02 · **Depende de:** T01
 
-Campo `nome` (`CharField`). `UniqueConstraint(Lower("nome"))`. `Meta.ordering = ["nome"]`.
+Campo `nome` (`CharField(max_length=200)`). `UniqueConstraint(Lower("nome"))`. `Meta.ordering = ["nome"]`.
 
-- [ ] A migração é criada e aplicada sem erro.
-- [ ] `str(artista)` devolve o nome.
-- [ ] Teste: criar "Radiohead" e depois "radiohead" direto no ORM levanta `IntegrityError`.
+- [x] A migração é criada e aplicada sem erro.
+- [x] `str(artista)` devolve o nome.
+- [x] Teste: criar "Radiohead" e depois "radiohead" direto no ORM levanta `IntegrityError`.
 
 ### T06 – CRUD de `/api/artistas/`
 **Requisitos:** RF01 · **Depende de:** T03, T05
@@ -137,10 +139,10 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 
 | Campo | Tipo |
 |---|---|
-| `titulo` | `CharField` |
+| `titulo` | `CharField(max_length=200)` |
 | `artista` | `ForeignKey(Artista, on_delete=PROTECT, related_name="albuns")` |
 | `ano_lancamento` | `PositiveSmallIntegerField(null=True, blank=True)` |
-| `genero` | `CharField(blank=True)` |
+| `genero` | `CharField(max_length=100, blank=True)` |
 | `nota` | `DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)` |
 | `avaliado_em` | `DateTimeField(null=True, blank=True)` |
 

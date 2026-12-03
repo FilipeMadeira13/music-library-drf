@@ -78,7 +78,7 @@ Filtros e ordenação: BACKLOG T17–T22 (um `AlbumFilter` do django-filter; `?a
 
 ## Testes
 
-- Em `biblioteca/tests.py` (ou um pacote `biblioteca/tests/` se crescer), com `APITestCase` e autenticação por token.
+- Em `biblioteca/tests.py` (ou um pacote `biblioteca/tests/` se crescer). Testes de endpoint usam `APITestCase` com autenticação por token; testes só de model/ORM usam `TestCase`.
 - Para `avaliado_em`, fixe a hora com `unittest.mock.patch("django.utils.timezone.now")`.
   Para o patch funcionar, o código precisa chamar `timezone.now()` (com `from django.utils import timezone`), nunca `from django.utils.timezone import now`.
 - Teste os casos de borda listados nos CA (ex.: notas `7.3`, `11`, `-1`, `10.5`, `"abc"`; anos 1899, 1900, ano atual e ano atual + 1).
