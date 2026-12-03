@@ -7,9 +7,13 @@ class Artista(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(Lower("nome"), name="artista_nome_unico", violation_error_message="Já existe um artista com esse nome.",)
+            models.UniqueConstraint(
+                Lower("nome"),
+                name="artista_nome_unico",
+                violation_error_message="Já existe um artista com esse nome.",
+            )
         ]
-        ordering = ["nome"]
+        ordering = [Lower("nome")]
 
     def __str__(self) -> str:
         return self.nome
