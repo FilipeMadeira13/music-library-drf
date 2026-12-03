@@ -7,9 +7,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ### Adicionado
 - Skill `/encerrar-sessao` (`.claude/skills/encerrar-sessao/`) para fechar a sessão atualizando progresso, BACKLOG, CLAUDE.md e ADRs.
+- Skill `/iniciar-sessao` (`.claude/skills/iniciar-sessao/`): lê os docs e ADRs, confere com o código e resume onde paramos, sem editar.
+- T05: model `Artista` (`nome` com `max_length=200`, `UniqueConstraint(Lower("nome"), name="artista_nome_unico")`, `Meta.ordering = ["nome"]`, `__str__` devolve o nome) e migração `biblioteca/migrations/0001_initial.py`.
+- T05: testes `ArtistaTests` (`str(artista)` devolve o nome; "Radiohead" + "radiohead" no ORM → `IntegrityError`).
 
 ### Alterado
-- CLAUDE.md aponta para `/encerrar-sessao` ao encerrar a sessão.
+- CLAUDE.md aponta para `/encerrar-sessao` ao encerrar a sessão e para `/iniciar-sessao` ao começar.
+- Docs: título da ADR 0003 cita `requirements-dev.txt`; T03 no BACKLOG usa `biblioteca.apps.BibliotecaConfig` em `INSTALLED_APPS`; "Onde paramos" do progresso.md diz que `06af99b` já está em `main`.
+- Docs: BACKLOG ganha a decisão "Tamanho dos textos" (`max_length`: `nome` 200, `titulo` 200, `genero` 100), refletida nas descrições da T05 e da T09; CA da T05 marcados e "Status" atualizado (T05 em andamento, T06 próxima).
+- Docs: README cita o model `Artista` no "Estado atual" e lista a skill `/iniciar-sessao`.
+- CLAUDE.md: testes de endpoint usam `APITestCase` com token; testes só de model/ORM usam `TestCase`.
 - Pasta das ADRs renomeada de `docs/adr/` para `docs/decisoes/` (o conteúdo das ADRs 0001–0003 não mudou); referências atualizadas no README, CLAUDE.md e nas skills. Os caminhos `docs/adr/...` nas entradas antigas deste CHANGELOG ficam como registro histórico.
 - `.claude/skills/` passa a ser versionada; o README lista as skills e o `.gitignore` ignora `.claude/settings.local.json`.
 
