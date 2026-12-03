@@ -30,7 +30,8 @@ Esses dois arquivos são a fonte da verdade. Se algo aqui conflitar com eles, va
 
 - Python + Django 6.1 + DRF + django-filter + python-dotenv. Banco SQLite (`db.sqlite3`). Só roda localmente.
 - Dependências fixadas em `requirements.txt`; adicione novas lá com versão exata.
-- Ferramentas só de desenvolvimento (stubs de tipagem para o editor) ficam em `requirements-dev.txt`, que inclui o `requirements.txt` (ADR 0003).
+- Ferramentas só de desenvolvimento (stubs de tipagem para o editor, `coverage`) ficam em `requirements-dev.txt`, que inclui o `requirements.txt` (ADR 0003). Nunca gere o `requirements.txt` com `pip freeze`: ele puxaria essas ferramentas junto.
+- Formatação: Black com a configuração padrão (ADR 0004). Código novo segue esse estilo: aspas duplas, linhas de até 88 caracteres, vírgula no fim de listas quebradas.
 
 ```bash
 source .venv/bin/activate          # ou o virtualenv local
@@ -48,7 +49,7 @@ python manage.py test biblioteca.tests.NomeDaClasse   # um grupo só
 
 - `setup/` – projeto Django (`settings.py`, `urls.py`).
 - `biblioteca/` – o único app: models, serializers, views, filtros e testes.
-- Rotas da API sob `/api/` via router do DRF. Token em `POST /api/token/` (`obtain_auth_token`).
+- Rotas da API sob `/api/` via `DefaultRouter` em `biblioteca/urls.py` (incluído em `setup/urls.py`). Token em `POST /api/token/` (`obtain_auth_token`).
 
 ## Convenções
 

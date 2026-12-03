@@ -6,6 +6,30 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 ## [Não lançado]
 
 ### Adicionado
+- T06: `ArtistaSerializer` (`id`, `nome`) em `biblioteca/serializers.py`, `ArtistaViewSet` (`ModelViewSet`) em `biblioteca/views.py` e `DefaultRouter` com `artistas` em `biblioteca/urls.py`, incluído sob `/api/` em `setup/urls.py`.
+- T06: testes `ArtistaApiTests` (`POST` → 201, `GET` do detalhe → 200, `PATCH` → 200, `DELETE` → 204 e depois `GET` → 404) e `PaginacaoArtistaTests` (lista com `count`, `next`, `previous` e `results`).
+- T06: testes para o corpo devolvido pelo `POST`, `PUT` → 200, `GET`/`PUT`/`DELETE` de id inexistente → 404, lista ordenada por nome e paginação (25 artistas: 20 na primeira página, 5 na segunda). Os testes passam a montar a URL do detalhe com `reverse("artista-detail")` em vez do id fixo `1`.
+- `coverage==7.18.0` no `requirements-dev.txt` (ferramenta só de desenvolvimento, ADR 0003).
+- `docs/decisoes/0004-formatacao-com-black.md` (aceito): Black com a configuração padrão, aplicado só pela extensão do VS Code ao salvar, sem o `black` nas dependências.
+- `docs/decisoes/0005-ordem-dos-artistas-sem-caixa.md` (aceito): ordem padrão dos artistas por `Lower("nome")`.
+
+### Alterado
+- Testes do model renomeados de `ArtistaTests` para `ArtistaModelTests`.
+- `Artista.Meta.ordering` de `["nome"]` para `[Lower("nome")]` (ADR 0005): a lista de artistas ignora maiúsculas e minúsculas. Migração `biblioteca/migrations/0002_alter_artista_options.py` (só muda as opções do `Meta`); `test_lista_ordenada_por_nome` passa a incluir "beatles" em minúscula para cobrir essa ordem.
+- ADR 0005 registra a limitação de `?ordering=nome`, que volta a diferenciar maiúsculas.
+- Formatação de `setup/` e `biblioteca/` com o Black (aspas duplas, quebra de linhas longas, newline no fim do arquivo), sem mudar o comportamento; inclui a migração `0002` e a linha em branco extra no fim de `biblioteca/admin.py`.
+- Docs: "Status" do BACKLOG (T05 concluída no PR #7; T06 com commit, falta o PR) e CA da T06 marcados; "Estado atual" do README cita o CRUD de `/api/artistas/` e a instalação opcional inclui o `coverage`; CLAUDE.md aponta o router em `biblioteca/urls.py`, proíbe `pip freeze` no `requirements.txt` e registra o Black (ADR 0004).
+- Docs: BACKLOG (T05 e "Ordem padrão") passa a citar `Lower("nome")` (ADR 0005); README ganha a seção "Como usar" (token e `/api/artistas/`).
+
+### Corrigido
+- `requirements.txt` volta a ter só as dependências da API: os stubs de tipagem e o `coverage`, puxados por um `pip freeze` acidental, saem dele (ADR 0003).
+
+### Removido
+- Comentários e import padrão do `startapp` em `biblioteca/admin.py` e `biblioteca/views.py`.
+
+## T05 – Model `Artista` – 2026-12-03
+
+### Adicionado
 - Skill `/encerrar-sessao` (`.claude/skills/encerrar-sessao/`) para fechar a sessão atualizando progresso, BACKLOG, CLAUDE.md e ADRs.
 - Skill `/iniciar-sessao` (`.claude/skills/iniciar-sessao/`): lê os docs e ADRs, confere com o código e resume onde paramos, sem editar.
 - T05: model `Artista` (`nome` com `max_length=200`, `UniqueConstraint(Lower("nome"), name="artista_nome_unico")`, `Meta.ordering = ["nome"]`, `__str__` devolve o nome) e migração `biblioteca/migrations/0001_initial.py`.

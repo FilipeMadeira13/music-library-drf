@@ -11,7 +11,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | Apagar artista com álbuns | Responde **409 Conflict**. |
 | Token | Obtido com `POST /api/token/` (`obtain_auth_token`). |
 | Paginação | `PageNumberPagination` com `page_size = 20`. |
-| Ordem padrão | Artistas por `nome`, álbuns por `titulo`. |
+| Ordem padrão | Artistas por `nome` e álbuns por `titulo`, sem diferenciar maiúsculas (ADR 0005). |
 | `?genero=` | Igual, ignorando maiúsculas (`iexact`). |
 | Idioma | URLs, campos e parâmetros em português, sem acento. `LANGUAGE_CODE = "pt-br"`: as mensagens padrão do Django/DRF saem em português. |
 | Fuso horário | `TIME_ZONE = "America/Fortaleza"` com `USE_TZ = True`. Datas são gravadas em UTC; o "ano atual" é o ano local (`timezone.localdate().year`). |
@@ -30,8 +30,8 @@ Atualizado em 2026-12-03. Detalhes de cada sessão em [progresso.md](progresso.m
 | T01, T02 | Concluídas (PR #1) |
 | T03 | Concluída (PR #2) |
 | T04 | Concluída (PR #4) |
-| T05 | Em andamento (CA cumpridos, falta commit/PR) |
-| T06 | **Próxima** |
+| T05 | Concluída (PR #7) |
+| T06 | Em andamento (CA cumpridos, falta o PR) |
 | T07–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
@@ -93,7 +93,7 @@ Em `INSTALLED_APPS`: `rest_framework`, `rest_framework.authtoken`, `django_filte
 ### T05 – Model `Artista`
 **Requisitos:** RF01, RF02 · **Depende de:** T01
 
-Campo `nome` (`CharField(max_length=200)`). `UniqueConstraint(Lower("nome"))`. `Meta.ordering = ["nome"]`.
+Campo `nome` (`CharField(max_length=200)`). `UniqueConstraint(Lower("nome"))`. `Meta.ordering = [Lower("nome")]` (ADR 0005).
 
 - [x] A migração é criada e aplicada sem erro.
 - [x] `str(artista)` devolve o nome.
@@ -104,12 +104,12 @@ Campo `nome` (`CharField(max_length=200)`). `UniqueConstraint(Lower("nome"))`. `
 
 `ArtistaSerializer` (`id`, `nome`) + `ModelViewSet` registrado no router em `/api/`.
 
-- [ ] `POST /api/artistas/` → 201 com o artista criado.
-- [ ] `GET /api/artistas/` → 200, paginado (`count`, `next`, `previous`, `results`) e ordenado por nome.
-- [ ] `GET /api/artistas/<id>/` → 200.
-- [ ] `PUT` e `PATCH /api/artistas/<id>/` → 200 com os dados atualizados.
-- [ ] `DELETE /api/artistas/<id>/` de um artista sem álbuns → 204.
-- [ ] `GET`, `PUT` ou `DELETE` de um id inexistente → 404.
+- [x] `POST /api/artistas/` → 201 com o artista criado.
+- [x] `GET /api/artistas/` → 200, paginado (`count`, `next`, `previous`, `results`) e ordenado por nome.
+- [x] `GET /api/artistas/<id>/` → 200.
+- [x] `PUT` e `PATCH /api/artistas/<id>/` → 200 com os dados atualizados.
+- [x] `DELETE /api/artistas/<id>/` de um artista sem álbuns → 204.
+- [x] `GET`, `PUT` ou `DELETE` de um id inexistente → 404.
 
 ### T07 – Validar o nome do artista
 **Requisitos:** RF02, RNF05 · **Depende de:** T06

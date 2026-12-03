@@ -2,7 +2,7 @@
 
 API REST em Django + Django REST Framework para cadastrar álbuns, dar notas e organizá-los por artista.
 
-> Estado atual: DRF configurado (autenticação por token, paginação, filtros; `pt-br`, fuso `America/Fortaleza`) endpoint `POST /api/token/` para obter o token e model `Artista`. Os endpoints de artistas e o model/endpoints de álbuns ainda não foram implementados.
+> Estado atual: DRF configurado (autenticação por token, paginação, filtros; `pt-br`, fuso `America/Fortaleza`), endpoint `POST /api/token/` para obter o token, model `Artista` e CRUD de `/api/artistas/`. O model e os endpoints de álbuns ainda não foram implementados.
 
 ## Requisitos
 
@@ -17,7 +17,7 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
 # 2. Instalar as dependências
 pip install -r requirements.txt
-# (opcional) stubs de tipagem para o editor
+# (opcional) stubs de tipagem para o editor e coverage
 pip install -r requirements-dev.txt
 
 # 3. Criar o .env com uma DJANGO_SECRET_KEY nova
@@ -36,6 +36,18 @@ python manage.py runserver
 ```
 
 O admin fica em http://127.0.0.1:8000/admin/.
+
+## Como usar
+
+```bash
+# Obter o token (usuário criado com createsuperuser)
+curl -X POST http://127.0.0.1:8000/api/token/ -d "username=<usuario>&password=<senha>"
+
+# Chamar a API com o token
+curl http://127.0.0.1:8000/api/artistas/ -H "Authorization: Token <chave>"
+```
+
+Endpoints disponíveis: `/api/artistas/` (listar, criar, ver, editar e apagar).
 
 ## Testes
 
