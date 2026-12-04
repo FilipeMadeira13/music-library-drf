@@ -52,7 +52,8 @@ Endpoints disponíveis: `/api/artistas/` (listar, criar, ver, editar e apagar).
 ## Testes
 
 ```bash
-python manage.py test
+python manage.py test                             # todos
+python manage.py test biblioteca.tests.test_api   # um arquivo só
 ```
 
 ## Estrutura
@@ -61,6 +62,7 @@ python manage.py test
 |---|---|
 | `setup/` | Configuração do projeto Django (settings, urls, wsgi/asgi) |
 | `biblioteca/` | App com os modelos e a API |
+| `biblioteca/tests/` | Testes, um arquivo por assunto (models, login, API, paginação) |
 | `docs/REQUIREMENTS.md` | Requisitos funcionais |
 | `docs/BACKLOG.md` | Tarefas, decisões e critérios de aceite |
 | `docs/decisoes/` | Registros de decisões de arquitetura |

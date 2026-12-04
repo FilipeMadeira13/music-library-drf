@@ -7,6 +7,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ### Alterado
 - Docs: progresso.md com a sessão de 2026-12-03; "Status" do BACKLOG com a T06 concluída (PR #8) e a T07 como próxima.
+- Testes: `biblioteca/tests.py` vira o pacote `biblioteca/tests/`, com um arquivo por assunto: `test_models.py` (`ArtistaModelTests`), `test_login.py` (`LoginTests`), `test_api.py` (`ArtistaApiTests`) e `test_paginacao.py` (`PaginacaoArtistaTests`). Os 19 testes não mudaram.
+- CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
+- README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
 ## T06 – CRUD de `/api/artistas/` – 2026-12-03
 
