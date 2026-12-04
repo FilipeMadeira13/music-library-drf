@@ -5,6 +5,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não lançado]
 
+### Alterado
+- Docs: progresso.md com a sessão de 2026-12-03; "Status" do BACKLOG com a T06 concluída (PR #8) e a T07 como próxima.
+
+## T06 – CRUD de `/api/artistas/` – 2026-12-03
+
 ### Adicionado
 - T06: `ArtistaSerializer` (`id`, `nome`) em `biblioteca/serializers.py`, `ArtistaViewSet` (`ModelViewSet`) em `biblioteca/views.py` e `DefaultRouter` com `artistas` em `biblioteca/urls.py`, incluído sob `/api/` em `setup/urls.py`.
 - T06: testes `ArtistaApiTests` (`POST` → 201, `GET` do detalhe → 200, `PATCH` → 200, `DELETE` → 204 e depois `GET` → 404) e `PaginacaoArtistaTests` (lista com `count`, `next`, `previous` e `results`).
@@ -25,7 +30,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - `requirements.txt` volta a ter só as dependências da API: os stubs de tipagem e o `coverage`, puxados por um `pip freeze` acidental, saem dele (ADR 0003).
 
 ### Removido
-- Comentários e import padrão do `startapp` em `biblioteca/admin.py` e `biblioteca/views.py`.
+- Comentários padrão do `startapp` em `biblioteca/admin.py` e `biblioteca/views.py`, e o import de `render` em `biblioteca/views.py`.
 
 ## T05 – Model `Artista` – 2026-12-03
 

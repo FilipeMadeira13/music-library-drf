@@ -31,8 +31,9 @@ Atualizado em 2026-12-03. Detalhes de cada sessão em [progresso.md](progresso.m
 | T03 | Concluída (PR #2) |
 | T04 | Concluída (PR #4) |
 | T05 | Concluída (PR #7) |
-| T06 | Em andamento (CA cumpridos, falta o PR) |
-| T07–T24 | A fazer |
+| T06 | Concluída (PR #8) |
+| T07 | **Próxima** |
+| T08–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
