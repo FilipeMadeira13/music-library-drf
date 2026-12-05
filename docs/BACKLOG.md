@@ -33,8 +33,9 @@ Atualizado em 2026-12-05. Detalhes de cada sessão em [progresso.md](progresso.m
 | T05 | Concluída (PR #7) |
 | T06 | Concluída (PR #8) |
 | T07 | Concluída (PR #11) |
-| T08 | **Próxima** |
-| T09–T24 | A fazer |
+| T08 | Concluída (PR #13) |
+| T09 | **Próxima** |
+| T10–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -127,10 +128,10 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 ### T08 – Exigir autenticação em `/api/artistas/`
 **Requisitos:** RNF04 · **Depende de:** T04, T06
 
-- [ ] Sem o header `Authorization` → 401.
-- [ ] `Authorization: Token invalido` → 401.
-- [ ] Com um token válido → 200.
-- [ ] Os testes cobrem lista, detalhe, criação e remoção.
+- [x] Sem o header `Authorization` → 401.
+- [x] `Authorization: Token invalido` → 401.
+- [x] Com um token válido → 200.
+- [x] Os testes cobrem lista, detalhe, criação e remoção.
 
 ---
 

@@ -11,6 +11,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T08 – Exigir autenticação em `/api/artistas/` – 2026-12-05
+
+### Adicionado
+- T08: testes `AutenticacaoArtistaTests` em `test_api.py`: lista, detalhe, criação e remoção de artistas sem o header `Authorization` ou com `Token invalido` → 401 (com `WWW-Authenticate: Token`, sem criar nem apagar nada); com token válido → 200, 200, 201 e 204. Nenhuma mudança de código: a proteção vem da configuração global do DRF (T03).
+
 ## T07 – Validar o nome do artista – 2026-12-05
 
 ### Adicionado
