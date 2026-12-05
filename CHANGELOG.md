@@ -18,6 +18,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - T07: testes `ValidacaoNomeArtistaTests` em `test_api.py`: sem `nome`, nome vazio ou só com espaços, duplicado em várias caixas (inclusive com espaços em volta), `PUT`/`PATCH` mantendo o próprio nome ou só mudando a caixa dele → 200, e `PUT`/`PATCH` para o nome de outro artista → 400.
 
 ### Alterado
+- Docs: progresso.md com a sessão de 2026-12-05 (T07 no PR #11, T08 como próxima).
 - Docs: "Status" do BACKLOG com a T07 concluída e a T08 como próxima; README cita a validação do nome do artista no "Estado atual" e em "Como usar".
 
 ### Corrigido
