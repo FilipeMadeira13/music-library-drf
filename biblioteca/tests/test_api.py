@@ -94,3 +94,76 @@ class ArtistaApiTests(APITestCase):
 
         nomes = [artista["nome"] for artista in resposta.data["results"]]
         self.assertEqual(nomes, ["beatles", "Metallica", "Rush", "Yes"])
+
+
+class ValidacaoNomeArtistaTests(APITestCase):
+    def setUp(self) -> None:
+        self.url = reverse("artista-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.radiohead = Artista.objects.create(nome="Radiohead")
+        self.rush = Artista.objects.create(nome="Rush")
+
+    def url_detalhe(self, artista: Artista) -> str:
+        return reverse("artista-detail", args=[artista.pk])
+
+    def test_sem_nome_retorna_400(self):
+        resposta = self.client.post(self.url, {}, format="json")
+
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(resposta.data["nome"], ["Este campo é obrigatório."])
+
+    def test_nome_vazio_ou_so_espacos_retorna_400(self):
+        for nome in ["", "   "]:
+            with self.subTest(nome=nome):
+                resposta = self.client.post(self.url, {"nome": nome}, format="json")
+
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("nome", resposta.data)
+        self.assertEqual(Artista.objects.count(), 2)
+
+    def test_nome_duplicado_em_qualquer_caixa_retorna_400(self):
+        for nome in ["Radiohead", "radiohead", "RADIOHEAD", "  Radiohead  "]:
+            with self.subTest(nome=nome):
+                resposta = self.client.post(self.url, {"nome": nome}, format="json")
+
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(
+                    resposta.data, {"nome": ["Já existe um artista com esse nome."]}
+                )
+        self.assertEqual(Artista.objects.count(), 2)
+
+    def test_editar_mantendo_o_proprio_nome_retorna_200(self):
+        for metodo in [self.client.put, self.client.patch]:
+            with self.subTest(metodo=metodo.__name__):
+                resposta = metodo(
+                    self.url_detalhe(self.radiohead),
+                    {"nome": "Radiohead"},
+                    format="json",
+                )
+
+                self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+
+    def test_editar_mudando_so_a_caixa_do_proprio_nome_retorna_200(self):
+        resposta = self.client.patch(
+            self.url_detalhe(self.radiohead), {"nome": "RADIOHEAD"}, format="json"
+        )
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(Artista.objects.get(pk=self.radiohead.pk).nome, "RADIOHEAD")
+
+    def test_editar_para_o_nome_de_outro_retorna_400(self):
+        for metodo in [self.client.put, self.client.patch]:
+            with self.subTest(metodo=metodo.__name__):
+                resposta = metodo(
+                    self.url_detalhe(self.rush), {"nome": "radiohead"}, format="json"
+                )
+
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(
+                    resposta.data, {"nome": ["Já existe um artista com esse nome."]}
+                )
+        self.assertEqual(Artista.objects.get(pk=self.rush.pk).nome, "Rush")

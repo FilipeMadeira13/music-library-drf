@@ -11,6 +11,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T07 – Validar o nome do artista – 2026-12-05
+
+### Adicionado
+- T07: `ArtistaSerializer.validate_nome` recusa nome repetido sem diferenciar caixa (`nome__iexact`), excluindo a própria instância na edição, com a mensagem `"Já existe um artista com esse nome."`.
+- T07: testes `ValidacaoNomeArtistaTests` em `test_api.py`: sem `nome`, nome vazio ou só com espaços, duplicado em várias caixas (inclusive com espaços em volta), `PUT`/`PATCH` mantendo o próprio nome ou só mudando a caixa dele → 200, e `PUT`/`PATCH` para o nome de outro artista → 400.
+
+### Alterado
+- Docs: "Status" do BACKLOG com a T07 concluída e a T08 como próxima; README cita a validação do nome do artista no "Estado atual" e em "Como usar".
+
+### Corrigido
+- Nome repetido com outra caixa via API respondia 500 (`IntegrityError`); agora responde 400 no campo `nome`.
+
 ## T06 – CRUD de `/api/artistas/` – 2026-12-03
 
 ### Adicionado
