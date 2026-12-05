@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
-from biblioteca.models import Artista
+from biblioteca.models import Album, Artista
 
 
 class ArtistaApiTests(APITestCase):
@@ -229,3 +229,180 @@ class AutenticacaoArtistaTests(APITestCase):
         for descricao, requisicao in self.requisicoes():
             with self.subTest(descricao):
                 self.assertEqual(requisicao().status_code, esperados[descricao])
+
+
+class AlbumApiTests(APITestCase):
+    """T10: CRUD de /api/albuns/."""
+
+    def setUp(self) -> None:
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.rush = Artista.objects.create(nome="Rush")
+        self.yes = Artista.objects.create(nome="Yes")
+        self.album = Album.objects.create(
+            titulo="Moving Pictures",
+            artista=self.rush,
+            ano_lancamento=1981,
+            genero="Rock",
+        )
+        self.url = reverse("album-list")
+        self.url_detalhe = reverse("album-detail", args=[self.album.pk])
+        # Só existe um álbum, então o id seguinte não existe no banco.
+        self.url_inexistente = reverse("album-detail", args=[self.album.pk + 1])
+        self.dados = {
+            "titulo": "2112",
+            "artista": self.rush.pk,
+            "ano_lancamento": 1976,
+            "genero": "Rock",
+        }
+
+    def test_criar_album_retorna_201_com_o_album_criado(self):
+        resposta = self.client.post(self.url, self.dados, format="json")
+
+        self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(
+            set(resposta.data),
+            {
+                "id",
+                "titulo",
+                "artista",
+                "ano_lancamento",
+                "genero",
+                "nota",
+                "avaliado_em",
+            },
+        )
+        album = Album.objects.get(pk=resposta.data["id"])
+        self.assertEqual(album.titulo, "2112")
+        self.assertEqual(album.artista, self.rush)
+
+    def test_artista_e_enviado_e_devolvido_como_id(self):
+        resposta = self.client.post(self.url, self.dados, format="json")
+        detalhe = self.client.get(self.url_detalhe)
+
+        self.assertEqual(resposta.data["artista"], self.rush.pk)
+        self.assertEqual(detalhe.data["artista"], self.rush.pk)
+
+    def test_procurar_album_retorna_200(self):
+        resposta = self.client.get(self.url_detalhe)
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(resposta.data["id"], self.album.pk)
+        self.assertEqual(resposta.data["titulo"], "Moving Pictures")
+
+    def test_lista_paginada_retorna_200(self):
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(set(resposta.data), {"count", "next", "previous", "results"})
+        self.assertEqual(resposta.data["count"], 1)
+
+    def test_lista_ordenada_por_titulo_sem_diferenciar_caixa(self):
+        # "abacab" em minúscula: com ordering = ["titulo"] ele iria para o fim.
+        for titulo in ["Signals", "abacab", "Fragile"]:
+            Album.objects.create(titulo=titulo, artista=self.yes)
+
+        resposta = self.client.get(self.url)
+
+        titulos = [album["titulo"] for album in resposta.data["results"]]
+        self.assertEqual(titulos, ["abacab", "Fragile", "Moving Pictures", "Signals"])
+
+    def test_substitui_album_com_put_retorna_200(self):
+        dados = {**self.dados, "titulo": "Fragile", "artista": self.yes.pk}
+
+        resposta = self.client.put(self.url_detalhe, dados, format="json")
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(resposta.data["titulo"], "Fragile")
+        self.assertEqual(resposta.data["artista"], self.yes.pk)
+        self.album.refresh_from_db()
+        self.assertEqual(self.album.titulo, "Fragile")
+        self.assertEqual(self.album.artista, self.yes)
+
+    def test_atualiza_album_com_patch_retorna_200(self):
+        resposta = self.client.patch(
+            self.url_detalhe, {"genero": "Progressivo"}, format="json"
+        )
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(resposta.data["genero"], "Progressivo")
+        # O PATCH não mexe nos outros campos.
+        self.assertEqual(resposta.data["titulo"], "Moving Pictures")
+        self.assertEqual(resposta.data["ano_lancamento"], 1981)
+
+    def test_excluir_album_retorna_204(self):
+        resposta = self.client.delete(self.url_detalhe)
+
+        self.assertEqual(resposta.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Album.objects.filter(pk=self.album.pk).exists())
+
+    def test_id_inexistente_retorna_404(self):
+        requisicoes = {
+            "get": lambda: self.client.get(self.url_inexistente),
+            "put": lambda: self.client.put(
+                self.url_inexistente, self.dados, format="json"
+            ),
+            "patch": lambda: self.client.patch(
+                self.url_inexistente, {"genero": "Pop"}, format="json"
+            ),
+            "delete": lambda: self.client.delete(self.url_inexistente),
+        }
+
+        for metodo, requisicao in requisicoes.items():
+            with self.subTest(metodo):
+                self.assertEqual(requisicao().status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(Album.objects.count(), 1)
+
+    def test_avaliado_em_enviado_pelo_cliente_e_ignorado(self):
+        enviado = "2020-01-01T12:00:00Z"
+        criacao = self.client.post(
+            self.url, {**self.dados, "avaliado_em": enviado}, format="json"
+        )
+        edicao = self.client.patch(
+            self.url_detalhe, {"avaliado_em": enviado}, format="json"
+        )
+
+        self.assertEqual(criacao.status_code, status.HTTP_201_CREATED)
+        self.assertIsNone(criacao.data["avaliado_em"])
+        self.assertIsNone(Album.objects.get(pk=criacao.data["id"]).avaliado_em)
+        self.assertEqual(edicao.status_code, status.HTTP_200_OK)
+        self.assertIsNone(edicao.data["avaliado_em"])
+        self.album.refresh_from_db()
+        self.assertIsNone(self.album.avaliado_em)
+
+
+class AutenticacaoAlbumTests(APITestCase):
+    """T10: /api/albuns/ sem token responde 401."""
+
+    def setUp(self) -> None:
+        self.artista = Artista.objects.create(nome="Rush")
+        self.album = Album.objects.create(titulo="2112", artista=self.artista)
+        url_lista = reverse("album-list")
+        url_detalhe = reverse("album-detail", args=[self.album.pk])
+        dados = {"titulo": "Signals", "artista": self.artista.pk}
+        self.requisicoes = {
+            "lista": lambda: self.client.get(url_lista),
+            "detalhe": lambda: self.client.get(url_detalhe),
+            "criação": lambda: self.client.post(url_lista, dados, format="json"),
+            "put": lambda: self.client.put(url_detalhe, dados, format="json"),
+            "patch": lambda: self.client.patch(
+                url_detalhe, {"genero": "Rock"}, format="json"
+            ),
+            "remoção": lambda: self.client.delete(url_detalhe),
+        }
+
+    def test_sem_token_retorna_401(self):
+        for descricao, requisicao in self.requisicoes.items():
+            with self.subTest(descricao):
+                resposta = requisicao()
+
+                self.assertEqual(resposta.status_code, status.HTTP_401_UNAUTHORIZED)
+                self.assertEqual(resposta["WWW-Authenticate"], "Token")
+
+        # Nada foi criado, alterado nem apagado.
+        self.assertEqual(
+            list(Album.objects.values_list("titulo", "genero")), [("2112", "")]
+        )
