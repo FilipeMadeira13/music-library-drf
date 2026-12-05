@@ -23,7 +23,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-03. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-05. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -32,8 +32,9 @@ Atualizado em 2026-12-03. Detalhes de cada sessão em [progresso.md](progresso.m
 | T04 | Concluída (PR #4) |
 | T05 | Concluída (PR #7) |
 | T06 | Concluída (PR #8) |
-| T07 | **Próxima** |
-| T08–T24 | A fazer |
+| T07 | Concluída (sem commit) |
+| T08 | **Próxima** |
+| T09–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -117,11 +118,11 @@ Campo `nome` (`CharField(max_length=200)`). `UniqueConstraint(Lower("nome"))`. `
 
 O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrever `validate_nome`.
 
-- [ ] Sem `nome` → 400 com a chave `nome`.
-- [ ] `nome` vazio ou só com espaços → 400 com a chave `nome`.
-- [ ] Nome duplicado, com qualquer caixa → 400 com `{"nome": ["Já existe um artista com esse nome."]}`.
-- [ ] Editar um artista mantendo o próprio nome → 200.
-- [ ] Editar um artista para o nome de outro → 400.
+- [x] Sem `nome` → 400 com a chave `nome`.
+- [x] `nome` vazio ou só com espaços → 400 com a chave `nome`.
+- [x] Nome duplicado, com qualquer caixa → 400 com `{"nome": ["Já existe um artista com esse nome."]}`.
+- [x] Editar um artista mantendo o próprio nome → 200.
+- [x] Editar um artista para o nome de outro → 400.
 
 ### T08 – Exigir autenticação em `/api/artistas/`
 **Requisitos:** RNF04 · **Depende de:** T04, T06

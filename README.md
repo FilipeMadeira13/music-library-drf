@@ -2,7 +2,7 @@
 
 API REST em Django + Django REST Framework para cadastrar álbuns, dar notas e organizá-los por artista.
 
-> Estado atual: DRF configurado (autenticação por token, paginação, filtros; `pt-br`, fuso `America/Fortaleza`), endpoint `POST /api/token/` para obter o token, model `Artista` e CRUD de `/api/artistas/`. O model e os endpoints de álbuns ainda não foram implementados.
+> Estado atual: DRF configurado (autenticação por token, paginação, filtros; `pt-br`, fuso `America/Fortaleza`), endpoint `POST /api/token/` para obter o token, model `Artista` e CRUD de `/api/artistas/`, com nome obrigatório e único sem diferenciar maiúsculas. O model e os endpoints de álbuns ainda não foram implementados.
 
 ## Requisitos
 
@@ -47,7 +47,7 @@ curl -X POST http://127.0.0.1:8000/api/token/ -d "username=<usuario>&password=<s
 curl http://127.0.0.1:8000/api/artistas/ -H "Authorization: Token <chave>"
 ```
 
-Endpoints disponíveis: `/api/artistas/` (listar, criar, ver, editar e apagar).
+Endpoints disponíveis: `/api/artistas/` (listar, criar, ver, editar e apagar). Nome vazio ou já usado por outro artista, com qualquer caixa, responde 400.
 
 ## Testes
 
