@@ -35,8 +35,9 @@ Atualizado em 2026-12-05. Detalhes de cada sessão em [progresso.md](progresso.m
 | T07 | Concluída (PR #11) |
 | T08 | Concluída (PR #13) |
 | T09 | Concluída (PR #14) |
-| T10 | **Próxima** |
-| T11–T24 | A fazer |
+| T10 | Concluída (PR #15) |
+| T11 | **Próxima** |
+| T12–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -160,12 +161,12 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 ### T10 – CRUD de `/api/albuns/`
 **Requisitos:** RF04, RNF04 · **Depende de:** T03, T09
 
-- [ ] `POST`, `GET` (lista e detalhe), `PUT`, `PATCH` e `DELETE` respondem 201, 200, 200, 200 e 204.
-- [ ] Id inexistente → 404.
-- [ ] `artista` é enviado e devolvido como id.
-- [ ] A lista é paginada e ordenada por título.
-- [ ] `avaliado_em` é somente leitura: o valor enviado pelo cliente é ignorado.
-- [ ] Sem token → 401.
+- [x] `POST`, `GET` (lista e detalhe), `PUT`, `PATCH` e `DELETE` respondem 201, 200, 200, 200 e 204.
+- [x] Id inexistente → 404.
+- [x] `artista` é enviado e devolvido como id.
+- [x] A lista é paginada e ordenada por título.
+- [x] `avaliado_em` é somente leitura: o valor enviado pelo cliente é ignorado.
+- [x] Sem token → 401.
 
 ### T11 – Campos obrigatórios do álbum
 **Requisitos:** RF05, RNF05 · **Depende de:** T10
