@@ -11,7 +11,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | Apagar artista com álbuns | Responde **409 Conflict**. |
 | Token | Obtido com `POST /api/token/` (`obtain_auth_token`). |
 | Paginação | `PageNumberPagination` com `page_size = 20`. |
-| Ordem padrão | Artistas por `nome` e álbuns por `titulo`, sem diferenciar maiúsculas (ADR 0005). |
+| Ordem padrão | Artistas por `nome` e álbuns por `titulo`, sem diferenciar maiúsculas (ADRs 0005 e 0006). |
 | `?genero=` | Igual, ignorando maiúsculas (`iexact`). |
 | Idioma | URLs, campos e parâmetros em português, sem acento. `LANGUAGE_CODE = "pt-br"`: as mensagens padrão do Django/DRF saem em português. |
 | Fuso horário | `TIME_ZONE = "America/Fortaleza"` com `USE_TZ = True`. Datas são gravadas em UTC; o "ano atual" é o ano local (`timezone.localdate().year`). |
@@ -149,12 +149,12 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 | `nota` | `DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)` |
 | `avaliado_em` | `DateTimeField(null=True, blank=True)` |
 
-`UniqueConstraint(Lower("titulo"), "artista")`. `Meta.ordering = ["titulo"]`.
+`UniqueConstraint(Lower("titulo"), "artista")`. `Meta.ordering = [Lower("titulo")]` (ADR 0006).
 
-- [ ] A migração é criada e aplicada sem erro.
-- [ ] Teste: dois álbuns "OK Computer" e "ok computer" do mesmo artista no ORM → `IntegrityError`.
-- [ ] Teste: o mesmo título com artistas diferentes é aceito.
-- [ ] Teste: apagar no ORM um artista que tem álbuns levanta `ProtectedError`.
+- [x] A migração é criada e aplicada sem erro.
+- [x] Teste: dois álbuns "OK Computer" e "ok computer" do mesmo artista no ORM → `IntegrityError`.
+- [x] Teste: o mesmo título com artistas diferentes é aceito.
+- [x] Teste: apagar no ORM um artista que tem álbuns levanta `ProtectedError`.
 
 ### T10 – CRUD de `/api/albuns/`
 **Requisitos:** RF04, RNF04 · **Depende de:** T03, T09
