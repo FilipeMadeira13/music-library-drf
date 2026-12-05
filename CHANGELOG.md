@@ -11,6 +11,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T09 – Model `Album` – 2026-12-05
+
+### Adicionado
+- T09: model `Album` (`titulo`, `artista` com `on_delete=PROTECT` e `related_name="albuns"`, `ano_lancamento`, `genero`, `nota`, `avaliado_em`), com `UniqueConstraint(Lower("titulo"), "artista")` e ordem padrão `Lower("titulo")`; migração `0003_album`.
+- T09: testes `AlbumModelTests` em `test_models.py`: título repetido em outra caixa no mesmo artista → `IntegrityError`; mesmo título com outro artista é aceito; apagar artista com álbuns → `ProtectedError`; `str(album)` devolve o título.
+- ADR 0006: ordem dos álbuns sem diferenciar caixa.
+
+### Alterado
+- Docs: a T09 do BACKLOG cita `Meta.ordering = [Lower("titulo")]` (antes `["titulo"]`).
+- Docs: README cita o model `Album` no "Estado atual".
+
 ## T08 – Exigir autenticação em `/api/artistas/` – 2026-12-05
 
 ### Adicionado
