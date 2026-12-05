@@ -32,7 +32,7 @@ Atualizado em 2026-12-05. Detalhes de cada sessão em [progresso.md](progresso.m
 | T04 | Concluída (PR #4) |
 | T05 | Concluída (PR #7) |
 | T06 | Concluída (PR #8) |
-| T07 | Concluída (sem commit) |
+| T07 | Concluída (PR #11) |
 | T08 | **Próxima** |
 | T09–T24 | A fazer |
 
