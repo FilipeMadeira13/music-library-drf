@@ -127,10 +127,10 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 ### T08 – Exigir autenticação em `/api/artistas/`
 **Requisitos:** RNF04 · **Depende de:** T04, T06
 
-- [ ] Sem o header `Authorization` → 401.
-- [ ] `Authorization: Token invalido` → 401.
-- [ ] Com um token válido → 200.
-- [ ] Os testes cobrem lista, detalhe, criação e remoção.
+- [x] Sem o header `Authorization` → 401.
+- [x] `Authorization: Token invalido` → 401.
+- [x] Com um token válido → 200.
+- [x] Os testes cobrem lista, detalhe, criação e remoção.
 
 ---
 

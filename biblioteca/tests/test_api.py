@@ -167,3 +167,65 @@ class ValidacaoNomeArtistaTests(APITestCase):
                     resposta.data, {"nome": ["Já existe um artista com esse nome."]}
                 )
         self.assertEqual(Artista.objects.get(pk=self.rush.pk).nome, "Rush")
+
+
+class AutenticacaoArtistaTests(APITestCase):
+    """T08: /api/artistas/ só responde a quem manda um token válido."""
+
+    def setUp(self) -> None:
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        self.token = Token.objects.create(user=user)
+        self.artista = Artista.objects.create(nome="Rush")
+        self.url_lista = reverse("artista-list")
+        self.url_detalhe = reverse("artista-detail", args=[self.artista.pk])
+
+    def requisicoes(self):
+        # (descrição, chamada) para lista, detalhe, criação e remoção.
+        return [
+            ("lista", lambda: self.client.get(self.url_lista)),
+            ("detalhe", lambda: self.client.get(self.url_detalhe)),
+            (
+                "criação",
+                lambda: self.client.post(
+                    self.url_lista, {"nome": "Yes"}, format="json"
+                ),
+            ),
+            ("remoção", lambda: self.client.delete(self.url_detalhe)),
+        ]
+
+    def assert_recusa_com_401(self) -> None:
+        for descricao, requisicao in self.requisicoes():
+            with self.subTest(descricao):
+                resposta = requisicao()
+
+                self.assertEqual(resposta.status_code, status.HTTP_401_UNAUTHORIZED)
+                # 401 (e não 403) porque o TokenAuthentication informa o esquema
+                # esperado no header WWW-Authenticate.
+                self.assertEqual(resposta["WWW-Authenticate"], "Token")
+
+        # Nada foi criado nem apagado.
+        nomes = list(Artista.objects.values_list("nome", flat=True))
+        self.assertEqual(nomes, ["Rush"])
+
+    def test_sem_header_authorization_retorna_401(self):
+        self.assert_recusa_com_401()
+
+    def test_token_invalido_retorna_401(self):
+        self.client.credentials(HTTP_AUTHORIZATION="Token invalido")
+
+        self.assert_recusa_com_401()
+
+    def test_token_valido_e_aceito(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+        esperados = {
+            "lista": status.HTTP_200_OK,
+            "detalhe": status.HTTP_200_OK,
+            "criação": status.HTTP_201_CREATED,
+            "remoção": status.HTTP_204_NO_CONTENT,
+        }
+
+        for descricao, requisicao in self.requisicoes():
+            with self.subTest(descricao):
+                self.assertEqual(requisicao().status_code, esperados[descricao])
