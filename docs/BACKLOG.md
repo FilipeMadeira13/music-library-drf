@@ -23,7 +23,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-05. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-07. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -36,8 +36,9 @@ Atualizado em 2026-12-05. Detalhes de cada sessão em [progresso.md](progresso.m
 | T08 | Concluída (PR #13) |
 | T09 | Concluída (PR #14) |
 | T10 | Concluída (PR #15) |
-| T11 | **Próxima** |
-| T12–T24 | A fazer |
+| T11 | Concluída (PR #17) |
+| T12 | **Próxima** |
+| T13–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -171,10 +172,10 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 ### T11 – Campos obrigatórios do álbum
 **Requisitos:** RF05, RNF05 · **Depende de:** T10
 
-- [ ] Sem `titulo` → 400 com a chave `titulo`.
-- [ ] Sem `artista` → 400 com a chave `artista`.
-- [ ] `artista` com id inexistente → 400 com a chave `artista`.
-- [ ] Só com `titulo` e `artista` → 201, com `ano_lancamento`, `nota` e `avaliado_em` nulos e `genero` vazio.
+- [x] Sem `titulo` → 400 com a chave `titulo`.
+- [x] Sem `artista` → 400 com a chave `artista`.
+- [x] `artista` com id inexistente → 400 com a chave `artista`.
+- [x] Só com `titulo` e `artista` → 201, com `ano_lancamento`, `nota` e `avaliado_em` nulos e `genero` vazio.
 
 ### T12 – Validar o ano de lançamento
 **Requisitos:** RF05, RNF05, RNF08 · **Depende de:** T10
