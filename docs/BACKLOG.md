@@ -7,7 +7,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | Tema | Decisão |
 |---|---|
 | `avaliado_em` | `DateTimeField`. Só muda quando a nota é dada pela primeira vez ou quando o valor dela muda. |
-| Unicidade | O nome do artista e o par título+artista ignoram maiúsculas/minúsculas. |
+| Unicidade | Nome do artista e trio título+artista+ano de lançamento, ignorando maiúsculas/minúsculas. "Sem ano" conta como um valor (ADR 0008). |
 | Apagar artista com álbuns | Responde **409 Conflict**. |
 | Token | Obtido com `POST /api/token/` (`obtain_auth_token`). |
 | Paginação | `PageNumberPagination` com `page_size = 20`. |
@@ -38,8 +38,9 @@ Atualizado em 2026-12-07. Detalhes de cada sessão em [progresso.md](progresso.m
 | T10 | Concluída (PR #15) |
 | T11 | Concluída (PR #17) |
 | T12 | Concluída (PR #18) |
-| T13 | **Próxima** |
-| T14–T24 | A fazer |
+| T13 | Concluída (sem PR ainda) |
+| T14 | **Próxima** |
+| T15–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -153,7 +154,7 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 | `nota` | `DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)` |
 | `avaliado_em` | `DateTimeField(null=True, blank=True)` |
 
-`UniqueConstraint(Lower("titulo"), "artista")`. `Meta.ordering = [Lower("titulo")]` (ADR 0006).
+`UniqueConstraint(Lower("titulo"), "artista")`, trocada na T13 por duas que consideram o ano (ADR 0008). `Meta.ordering = [Lower("titulo")]` (ADR 0006).
 
 - [x] A migração é criada e aplicada sem erro.
 - [x] Teste: dois álbuns "OK Computer" e "ok computer" do mesmo artista no ORM → `IntegrityError`.
@@ -188,13 +189,19 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 - [x] `null` ou campo ausente → aceito.
 - [x] O ano atual é calculado na hora, no fuso local (`timezone.localdate().year`), não fica fixo no código. Os testes também calculam o ano.
 
-### T13 – Título único por artista
-**Requisitos:** RF06, RNF05 · **Depende de:** T10
+### T13 – Título único por artista e ano
+**Requisitos:** RF06, RNF05 · **Depende de:** T10, T12
 
-- [ ] Mesmo título, com qualquer caixa, para o mesmo artista → 400 com uma mensagem clara (ex.: "Este artista já tem um álbum com esse título.").
-- [ ] Mesmo título para outro artista → 201.
-- [ ] Editar um álbum sem mudar o título → 200.
-- [ ] Mudar o artista de um álbum para um que já tem esse título → 400.
+Um artista pode ter álbuns homônimos de anos diferentes (ex.: os quatro primeiros do Peter Gabriel). Trocar a constraint da T09 por `UniqueConstraint(Lower("titulo"), "artista", "ano_lancamento")` e outra, sem o ano, só para álbuns com `ano_lancamento` nulo (ADR 0008). No serializer, a checagem fica em `validate`.
+
+- [x] Mesmo título, com qualquer caixa, e mesmo ano para o mesmo artista → 400 com `{"titulo": ["Este artista já tem um álbum com esse título e ano de lançamento."]}`.
+- [x] Mesmo título para o mesmo artista, em outro ano → 201.
+- [x] Segundo álbum sem ano com o mesmo título → 400 com `{"titulo": ["Este artista já tem um álbum com esse título sem ano de lançamento."]}`.
+- [x] Álbum sem ano quando já existe um com ano e o mesmo título → 201.
+- [x] Mesmo título e ano para outro artista → 201.
+- [x] Editar um álbum sem mudar o título → 200.
+- [x] `PATCH` só do título, do artista ou do ano que gere conflito → 400.
+- [x] As mesmas regras valem no banco (`IntegrityError` no ORM).
 
 ---
 

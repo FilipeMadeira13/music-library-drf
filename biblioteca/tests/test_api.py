@@ -512,9 +512,8 @@ class AnoLancamentoAlbumTests(APITestCase):
         self.ano_atual = timezone.localdate().year
 
     def criar_album(self, ano: int | None):
-        # O título muda com o ano para não esbarrar no título único por artista.
         dados = {
-            "titulo": f"Álbum de {ano}",
+            "titulo": "2112",
             "artista": self.rush.pk,
             "ano_lancamento": ano,
         }
@@ -586,3 +585,116 @@ class AnoLancamentoAlbumTests(APITestCase):
 
         self.assertEqual(recusado.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(aceito.status_code, status.HTTP_201_CREATED)
+
+
+class TituloUnicoAlbumTests(APITestCase):
+    """T13: título único por artista e ano de lançamento, sem diferenciar caixa."""
+
+    ERRO_COM_ANO = {
+        "titulo": ["Este artista já tem um álbum com esse título e ano de lançamento."]
+    }
+    ERRO_SEM_ANO = {
+        "titulo": [
+            "Este artista já tem um álbum com esse título sem ano de lançamento."
+        ]
+    }
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.peter = Artista.objects.create(nome="Peter Gabriel")
+        self.outro = Artista.objects.create(nome="Cheap Trick")
+        self.album = Album.objects.create(
+            titulo="Peter Gabriel", artista=self.peter, ano_lancamento=1977
+        )
+        self.url_detalhe = reverse("album-detail", args=[self.album.pk])
+
+    def criar_album(self, **campos):
+        dados = {"titulo": "Peter Gabriel", "artista": self.peter.pk, **campos}
+        return self.client.post(self.url, dados, format="json")
+
+    def editar_album(self, **campos):
+        return self.client.patch(self.url_detalhe, campos, format="json")
+
+    def test_mesmo_titulo_e_ano_retorna_400(self):
+        """Título e ano repetidos no mesmo artista, com qualquer caixa, dão 400."""
+        for titulo in ["Peter Gabriel", "peter gabriel", "PETER GABRIEL"]:
+            with self.subTest(titulo=titulo):
+                resposta = self.criar_album(titulo=titulo, ano_lancamento=1977)
+
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(resposta.data, self.ERRO_COM_ANO)
+        self.assertEqual(Album.objects.count(), 1)
+
+    def test_mesmo_titulo_em_outros_anos_retorna_201(self):
+        """O artista pode ter vários álbuns com o mesmo título em anos diferentes."""
+        for ano in [1978, 1980, 1982]:
+            with self.subTest(ano=ano):
+                resposta = self.criar_album(ano_lancamento=ano)
+
+                self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+
+    def test_so_um_album_sem_ano_por_titulo(self):
+        """Sem ano conta como um valor: o primeiro é aceito, o segundo dá 400."""
+        primeiro = self.criar_album()
+
+        self.assertEqual(primeiro.status_code, status.HTTP_201_CREATED)
+        for campos in [{}, {"ano_lancamento": None}]:
+            with self.subTest(campos=campos):
+                resposta = self.criar_album(titulo="peter gabriel", **campos)
+
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(resposta.data, self.ERRO_SEM_ANO)
+
+    def test_mesmo_titulo_e_ano_com_outro_artista_retorna_201(self):
+        """Outro artista pode ter um álbum com o mesmo título e ano."""
+        resposta = self.criar_album(artista=self.outro.pk, ano_lancamento=1977)
+
+        self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+
+    def test_editar_sem_mudar_titulo_retorna_200(self):
+        """Na edição, o álbum não conflita com ele mesmo."""
+        dados = {
+            "titulo": "Peter Gabriel",
+            "artista": self.peter.pk,
+            "ano_lancamento": 1977,
+            "genero": "Rock",
+        }
+
+        put = self.client.put(self.url_detalhe, dados, format="json")
+        patch_genero = self.editar_album(genero="Art rock")
+
+        self.assertEqual(put.status_code, status.HTTP_200_OK)
+        self.assertEqual(patch_genero.status_code, status.HTTP_200_OK)
+
+    def test_editar_so_um_campo_gerando_conflito_retorna_400(self):
+        """PATCH só do título, do artista ou do ano também é validado."""
+        Album.objects.create(titulo="So", artista=self.peter, ano_lancamento=1977)
+        Album.objects.create(
+            titulo="Peter Gabriel", artista=self.outro, ano_lancamento=1977
+        )
+        Album.objects.create(
+            titulo="Peter Gabriel", artista=self.peter, ano_lancamento=1978
+        )
+        Album.objects.create(titulo="Peter Gabriel", artista=self.peter)
+        casos = [
+            ({"titulo": "so"}, self.ERRO_COM_ANO),
+            ({"artista": self.outro.pk}, self.ERRO_COM_ANO),
+            ({"ano_lancamento": 1978}, self.ERRO_COM_ANO),
+            ({"ano_lancamento": None}, self.ERRO_SEM_ANO),
+        ]
+
+        for campos, erro in casos:
+            with self.subTest(campos=campos):
+                resposta = self.editar_album(**campos)
+
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(resposta.data, erro)
+        self.album.refresh_from_db()
+        self.assertEqual(self.album.titulo, "Peter Gabriel")
+        self.assertEqual(self.album.artista, self.peter)
+        self.assertEqual(self.album.ano_lancamento, 1977)

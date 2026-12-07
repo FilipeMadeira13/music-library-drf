@@ -15,6 +15,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T13 – Título único por artista e ano – 2026-12-07
+
+### Adicionado
+- T13: `AlbumSerializer.validate`: título repetido (com qualquer caixa) no mesmo artista e ano, ou em dois álbuns sem ano → 400 na chave `titulo`. Antes, título repetido respondia 500.
+- T13: testes `TituloUnicoAlbumTests` em `test_api.py` e dois testes novos em `AlbumModelTests`.
+- ADR 0008: título único por artista e ano.
+
+### Alterado
+- T13: o mesmo artista pode ter álbuns homônimos de anos diferentes. A constraint `album_titulo_unico_por_artista` dá lugar a `album_titulo_ano_unico_por_artista` e `album_titulo_sem_ano_unico_por_artista` (migração `0004_album_titulo_unico_com_ano`).
+- Docs: RF06, BACKLOG (decisões, T09 e T13), CLAUDE.md e README com a regra nova.
+
 ## T12 – Validar o ano de lançamento – 2026-12-07
 
 ### Adicionado

@@ -32,9 +32,24 @@ class Album(models.Model):
             models.UniqueConstraint(
                 Lower("titulo"),
                 "artista",
-                name="album_titulo_unico_por_artista",
-                violation_error_message="Este artista já tem um álbum com esse título.",
-            )
+                "ano_lancamento",
+                name="album_titulo_ano_unico_por_artista",
+                violation_error_message=(
+                    "Este artista já tem um álbum com esse título e ano de lançamento."
+                ),
+            ),
+            # No SQL, dois NULL não são iguais: a constraint acima não barra
+            # álbuns repetidos sem ano (ADR 0008).
+            models.UniqueConstraint(
+                Lower("titulo"),
+                "artista",
+                condition=models.Q(ano_lancamento__isnull=True),
+                name="album_titulo_sem_ano_unico_por_artista",
+                violation_error_message=(
+                    "Este artista já tem um álbum com esse título sem ano de "
+                    "lançamento."
+                ),
+            ),
         ]
         ordering = [Lower("titulo")]
 
