@@ -3,25 +3,24 @@
 Diário curto das sessões: o que foi feito, onde paramos e o que vem depois.
 Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill `/encerrar-sessao` faz isso.
 
-## 2026-12-05
+## 2026-12-07
 
 ### Feito
-- **T07 – Validar o nome do artista** concluída e mergeada em `main` (PR #11, merge `3021cb4`).
-  - `053b385` T07: valida o nome do artista — `ArtistaSerializer.validate_nome` com `nome__iexact`, excluindo a própria instância na edição; 6 testes em `ValidacaoNomeArtistaTests` (`test_api.py`); corrige o 500 de nome repetido com outra caixa (agora 400).
-  - `8cb7c58` T07: status no BACKLOG aponta o PR #11.
-  - `/sincronizar-docs`: "Status" do BACKLOG e README atualizados (incluído no `053b385`). `3f2b204` progresso e CHANGELOG (PR #12, merge `d3ea8da`).
-- **T08 – Exigir autenticação em `/api/artistas/`** concluída (PR #13, merge `af51052`).
-  - `56adc25` T08: testa a autenticação em /api/artistas/ — `AutenticacaoArtistaTests`; sem mudança de código (a proteção vem da configuração global da T03).
-  - `a75df06` T08: status no BACKLOG aponta o PR #13.
-- **T09 – Model `Album`** concluída (PR #14, merge `4b672c2`).
-  - `447502b` T09: cria o model Album — migração `0003_album`, `AlbumModelTests`; ADR 0006 (ordem dos álbuns por `Lower("titulo")`).
-  - `2690ee3` T09: status no BACKLOG aponta o PR #14.
-- **T10 – CRUD de `/api/albuns/`** concluída (PR #15, merge `6c17620`).
-  - `073f2b2` T10: CRUD de /api/albuns/ — `AlbumSerializer` (`artista` como id, `avaliado_em` somente leitura), `AlbumViewSet` no router; testes `AlbumApiTests` e `AutenticacaoAlbumTests`; ADR 0007 (nota como texto no JSON); README, CA e Status no BACKLOG e CHANGELOG via `/sincronizar-docs`.
-  - `66fddfc` T10: status no BACKLOG aponta o PR #15.
-- Fechamento da sessão (este diário e a nota da ADR 0007 no CLAUDE.md): sem commit.
+- **Docstrings nos testes** e fechamento da sessão de 2026-12-05 (PR #16, merge `77a4b03`).
+  - `bbdcf19` Adiciona docstrings aos testes e atualiza o progresso — convenção das docstrings e nota da ADR 0007 no CLAUDE.md.
+- **T11 – Campos obrigatórios do álbum** concluída (PR #17, merge `2a33118`).
+  - `bb33249` T11: testa os campos obrigatórios do álbum — `CamposObrigatoriosAlbumTests`; sem mudança de código (o `ModelSerializer` tira as regras do model).
+  - `384573c` T11: status no BACKLOG aponta o PR #17.
+- **T12 – Validar o ano de lançamento** concluída (PR #18, merge `6a79865`).
+  - `0f95a97` T12: valida o ano de lançamento — `AlbumSerializer.validate_ano_lancamento` (1900 até o ano atual no fuso local); `AnoLancamentoAlbumTests`.
+  - `38f4068` T12: status no BACKLOG aponta o PR #18.
+- **T13 – Título único por artista e ano** concluída (PR #19, merge `11290ed`).
+  - `a45e4d8` T13: título único por artista e ano — `AlbumSerializer.validate`, migração `0004_album_titulo_unico_com_ano`, `TituloUnicoAlbumTests`; ADR 0008 (álbuns homônimos de anos diferentes são aceitos); título repetido deixa de responder 500 (agora 400).
+  - `3a71139` T13: status no BACKLOG aponta o PR #19.
+- Fechamento da sessão: este diário e a ADR 0009 (caixa ignorada só em letras sem acento), na branch `progresso-t13`.
 
 ### Anteriores
+- **2026-12-05** – T07: `053b385` valida o nome do artista e `8cb7c58` status (PR #11, merge `3021cb4`); `3f2b204` progresso e CHANGELOG (PR #12, merge `d3ea8da`). T08: `56adc25` testes de autenticação e `a75df06` status (PR #13, merge `af51052`). T09: `447502b` model `Album` e `2690ee3` status (PR #14, merge `4b672c2`); ADR 0006. T10: `073f2b2` CRUD de `/api/albuns/` e `66fddfc` status (PR #15, merge `6c17620`); ADR 0007.
 - **2026-12-04** – `36385e9` progresso, status e CHANGELOG da T06 (PR #9, merge `92ef54e`); `d450cbe` testes separados no pacote `biblioteca/tests/` (PR #10, merge `4eede22`).
 - **2026-12-03** – T05: `1bf7145` model `Artista` (PR #7, merge `8b2db37`). T06: `64d4605` CRUD de `/api/artistas/` (PR #8, merge `44b4dc3`); ADRs 0004 (Black) e 0005 (ordem sem caixa).
 - **2026-12-02** – Docs: `84740b2` skill `/iniciar-sessao` e correção de inconsistências (PR #6, merge `129f8be`).
@@ -30,18 +29,20 @@ Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill
 - **2026-11-26** – T01: `d768eac` first commit; `128e7df` `SECRET_KEY` no `.env` e README. T02: `864ae6a` lê `DJANGO_SECRET_KEY` do ambiente (PR #1, merge `7e9b12f`).
 
 ### Onde paramos
-- Na branch `t10-crud-albuns`, já mergeada (PR #15). O `origin/main` está em `6c17620`; o `main` local ainda está em `4b672c2` (3 commits atrás).
-- `python manage.py test`: 43 testes, OK (rodado no fechamento).
-- E0 e E1 concluídas; em E2, T09 e T10 concluídas.
-- Conhecido e deixado para as próximas tarefas: título repetido no mesmo artista (com qualquer caixa) responde 500 via constraint do banco até a T13; ano e nota ainda sem validação (T12, T14).
-- `biblioteca/models.py` não está no estilo do Black (linha do `ForeignKey` com mais de 88 caracteres); pela ADR 0004 basta salvá-lo no VS Code.
-- Mudanças nos docs desta sessão de fechamento: sem commit.
+- `main` em `11290ed`, igual ao `origin/main`. O fechamento da sessão está na branch `progresso-t13` (PR #20).
+- `python manage.py test`: 61 testes, OK (rodado no fechamento). Migrações aplicadas até a `0004` no banco local, nenhuma pendente.
+- E0, E1 e E2 concluídas; a próxima é a E3 (avaliação).
+- Conhecido e deixado para as próximas tarefas: a nota ainda não é validada em passos de 0.5 nem no intervalo de 0 a 10 (T14); `avaliado_em` ainda não é preenchido (T15).
+- `biblioteca/models.py` continua fora do estilo do Black (linha 24, o `ForeignKey`, com 89 caracteres); pela ADR 0004 basta salvá-lo no VS Code.
 
 ### Próximos passos
-1. Atualizar o `main` local (`git checkout main && git pull`) e apagar as branches locais já mergeadas (`t09-album`, `t10-crud-albuns`).
-2. **T11 – Campos obrigatórios do álbum**: branch `t11-campos-obrigatorios-album`; CA: sem `titulo` → 400 com `titulo`; sem `artista` ou com id inexistente → 400 com `artista`; só `titulo` e `artista` → 201 com `ano_lancamento`, `nota` e `avaliado_em` nulos e `genero` vazio. O `ModelSerializer` já deve cumprir isso sozinho; a tarefa tende a ser só de testes.
-3. Depois: T12 (ano entre 1900 e `timezone.localdate().year`) e T13 (título único por artista, que tira o 500).
+1. Mergear o PR #20 (`progresso-t13`) em `main`.
+2. **T14 – Validar a nota**: branch `t14-validar-nota`; CA: aceita `0`, `0.5`, `7`, `7.5`, `10`, `null` e campo ausente; recusa `7.3`, `11`, `-1`, `10.5` e `"abc"` → 400 na chave `nota`. Checar o passo com `Decimal`, não `float`.
+3. **T15 – Preencher `avaliado_em`**: hora fixada nos testes com `patch("django.utils.timezone.now")`.
+4. Depois: T16 (409 ao apagar artista com álbuns).
+5. Opcional: apagar as branches locais já mergeadas (`docstrings-testes` e `t09-album` a `t13-titulo-unico`).
 
 ### Dúvidas em aberto
 - **Testes da T03:** aprovado escrever um teste de configuração; ainda não foi escrito.
-- Resolvida: **ordem dos álbuns** → `Lower("titulo")` (ADR 0006, T09).
+- Resolvida: **letras acentuadas na unicidade** → limite do SQLite aceito: a caixa só é ignorada em letras sem acento (ADR 0009).
+- Resolvida: **álbuns homônimos do mesmo artista** → únicos por título, artista e ano (ADR 0008, T13).
