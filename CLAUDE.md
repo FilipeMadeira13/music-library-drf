@@ -69,7 +69,7 @@ Campos e constraints: BACKLOG T05 e T09. `avaliado_em` é somente leitura na API
 
 - **Unicidade sem diferenciar caixa**: nome do artista e título+artista. O DRF não valida sozinho constraints com `Lower()`; escreva a validação no serializer (`validate_nome`, `validate`), excluindo a própria instância na edição.
   - Mensagens: `"Já existe um artista com esse nome."` e `"Este artista já tem um álbum com esse título."`
-- **Nota**: de 0 a 10 em passos de 0.5, opcional (`null` = "quero ouvir"). Valores inválidos → `{"nota": ["A nota deve ir de 0 a 10 em passos de 0.5."]}`. Use `Decimal`, não `float`, para checar o passo.
+- **Nota**: de 0 a 10 em passos de 0.5, opcional (`null` = "quero ouvir"). Valores inválidos → `{"nota": ["A nota deve ir de 0 a 10 em passos de 0.5."]}`. Use `Decimal`, não `float`, para checar o passo. A API devolve a nota como texto (`"7.5"`, ADR 0007): nos testes, compare com texto ou `Decimal`.
 - **Ano de lançamento**: entre 1900 e o ano atual, calculado na hora no fuso local com `timezone.localdate().year` (nunca fixo, nem nos testes). Não use `timezone.now().year`: ele devolve o ano em UTC, que vira 3h antes da meia-noite local.
 - **`avaliado_em`**: recebe `timezone.now()` quando a nota é dada pela primeira vez ou muda de valor; não muda se a mesma nota for reenviada ou se o `PATCH` não tocar em `nota`; volta a `null` quando a nota é removida.
 - **Proteção do artista**: apagar artista com álbuns → **409** com `{"detail": "Artista possui álbuns e não pode ser apagado."}` (tratar `ProtectedError` no `destroy`).
@@ -81,6 +81,7 @@ Filtros e ordenação: BACKLOG T17–T22 (um `AlbumFilter` do django-filter; `?a
 ## Testes
 
 - No pacote `biblioteca/tests/`, um arquivo por assunto: `test_models.py`, `test_login.py`, `test_api.py`, `test_paginacao.py`. Arquivos novos devem começar com `test` para o Django encontrá-los. Testes de endpoint usam `APITestCase` com autenticação por token; testes só de model/ORM usam `TestCase`.
+- Toda classe e todo método de teste têm uma docstring curta, em português, dizendo o que é verificado.
 - Para `avaliado_em`, fixe a hora com `unittest.mock.patch("django.utils.timezone.now")`.
   Para o patch funcionar, o código precisa chamar `timezone.now()` (com `from django.utils import timezone`), nunca `from django.utils.timezone import now`.
 - Teste os casos de borda listados nos CA (ex.: notas `7.3`, `11`, `-1`, `10.5`, `"abc"`; anos 1899, 1900, ano atual e ano atual + 1).

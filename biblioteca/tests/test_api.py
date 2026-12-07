@@ -10,6 +10,8 @@ from biblioteca.models import Album, Artista
 
 
 class ArtistaApiTests(APITestCase):
+    """T06: CRUD de /api/artistas/."""
+
     def setUp(self) -> None:
         self.url = reverse("artista-list")
         user = User.objects.create_user(
@@ -25,20 +27,24 @@ class ArtistaApiTests(APITestCase):
         )
 
     def test_criar_artista_retorna_201(self):
+        """POST com um nome válido responde 201."""
         self.assertEqual(self.artista.status_code, status.HTTP_201_CREATED)
 
     def test_criar_artista_devolve_o_artista_criado(self):
+        """POST devolve só id e nome, e o artista fica gravado no banco."""
         self.assertEqual(set(self.artista.data), {"id", "nome"})
         self.assertEqual(self.artista.data["nome"], "Rush")
         self.assertTrue(Artista.objects.filter(pk=self.artista.data["id"]).exists())
 
     def test_procurar_artista_retorna_200(self):
+        """GET no detalhe responde 200 com o id e o nome do artista."""
         resposta = self.client.get(self.artista_url)
 
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
         self.assertEqual(resposta.data, {"id": self.artista.data["id"], "nome": "Rush"})
 
     def test_atualiza_artista_retorna_200(self):
+        """PATCH troca o nome do artista e responde 200 com o nome novo."""
         artista_anterior = self.client.get(self.artista_url)
         artista_atualizado = self.client.patch(
             self.artista_url, {"nome": "Iron Maiden"}, format="json"
@@ -49,6 +55,7 @@ class ArtistaApiTests(APITestCase):
         self.assertEqual(artista_atualizado.data["nome"], "Iron Maiden")
 
     def test_substitui_artista_com_put_retorna_200(self):
+        """PUT troca o nome do artista na resposta e no banco."""
         resposta = self.client.put(
             self.artista_url, {"nome": "Iron Maiden"}, format="json"
         )
@@ -60,6 +67,7 @@ class ArtistaApiTests(APITestCase):
         )
 
     def test_excluir_artista_retorna_204(self):
+        """DELETE responde 204, e o GET seguinte do mesmo artista dá 404."""
         resposta = self.client.delete(self.artista_url)
         artista_inexistente = self.client.get(self.artista_url)
 
@@ -67,11 +75,13 @@ class ArtistaApiTests(APITestCase):
         self.assertEqual(artista_inexistente.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_get_de_id_inexistente_retorna_404(self):
+        """GET de um id que não existe responde 404."""
         resposta = self.client.get(self.url_inexistente)
 
         self.assertEqual(resposta.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_put_de_id_inexistente_retorna_404(self):
+        """PUT em um id que não existe responde 404 e não cria o artista."""
         resposta = self.client.put(
             self.url_inexistente, {"nome": "Iron Maiden"}, format="json"
         )
@@ -80,12 +90,14 @@ class ArtistaApiTests(APITestCase):
         self.assertFalse(Artista.objects.filter(nome="Iron Maiden").exists())
 
     def test_delete_de_id_inexistente_retorna_404(self):
+        """DELETE de um id que não existe responde 404 e não apaga ninguém."""
         resposta = self.client.delete(self.url_inexistente)
 
         self.assertEqual(resposta.status_code, status.HTTP_404_NOT_FOUND)
         self.assertEqual(Artista.objects.count(), 1)
 
     def test_lista_ordenada_por_nome(self):
+        """A lista vem em ordem de nome, sem diferenciar caixa (ADR 0005)."""
         # "beatles" em minúscula: com ordering = ["nome"] ele iria para o fim.
         for nome in ["Yes", "beatles", "Metallica"]:
             Artista.objects.create(nome=nome)
@@ -97,6 +109,8 @@ class ArtistaApiTests(APITestCase):
 
 
 class ValidacaoNomeArtistaTests(APITestCase):
+    """T07: nome do artista obrigatório e único, sem diferenciar caixa."""
+
     def setUp(self) -> None:
         self.url = reverse("artista-list")
         user = User.objects.create_user(
@@ -111,12 +125,14 @@ class ValidacaoNomeArtistaTests(APITestCase):
         return reverse("artista-detail", args=[artista.pk])
 
     def test_sem_nome_retorna_400(self):
+        """POST sem o campo nome responde 400 com a mensagem de obrigatório."""
         resposta = self.client.post(self.url, {}, format="json")
 
         self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(resposta.data["nome"], ["Este campo é obrigatório."])
 
     def test_nome_vazio_ou_so_espacos_retorna_400(self):
+        """Nome vazio ou só com espaços responde 400 e não cria o artista."""
         for nome in ["", "   "]:
             with self.subTest(nome=nome):
                 resposta = self.client.post(self.url, {"nome": nome}, format="json")
@@ -126,6 +142,7 @@ class ValidacaoNomeArtistaTests(APITestCase):
         self.assertEqual(Artista.objects.count(), 2)
 
     def test_nome_duplicado_em_qualquer_caixa_retorna_400(self):
+        """Nome repetido é recusado, mesmo com outra caixa ou espaços em volta."""
         for nome in ["Radiohead", "radiohead", "RADIOHEAD", "  Radiohead  "]:
             with self.subTest(nome=nome):
                 resposta = self.client.post(self.url, {"nome": nome}, format="json")
@@ -137,6 +154,7 @@ class ValidacaoNomeArtistaTests(APITestCase):
         self.assertEqual(Artista.objects.count(), 2)
 
     def test_editar_mantendo_o_proprio_nome_retorna_200(self):
+        """Reenviar o próprio nome por PUT ou PATCH não conta como duplicado."""
         for metodo in [self.client.put, self.client.patch]:
             with self.subTest(metodo=metodo.__name__):
                 resposta = metodo(
@@ -148,6 +166,7 @@ class ValidacaoNomeArtistaTests(APITestCase):
                 self.assertEqual(resposta.status_code, status.HTTP_200_OK)
 
     def test_editar_mudando_so_a_caixa_do_proprio_nome_retorna_200(self):
+        """O artista pode mudar só a caixa do próprio nome."""
         resposta = self.client.patch(
             self.url_detalhe(self.radiohead), {"nome": "RADIOHEAD"}, format="json"
         )
@@ -156,6 +175,7 @@ class ValidacaoNomeArtistaTests(APITestCase):
         self.assertEqual(Artista.objects.get(pk=self.radiohead.pk).nome, "RADIOHEAD")
 
     def test_editar_para_o_nome_de_outro_retorna_400(self):
+        """PUT ou PATCH para o nome de outro artista dá 400 e nada muda."""
         for metodo in [self.client.put, self.client.patch]:
             with self.subTest(metodo=metodo.__name__):
                 resposta = metodo(
@@ -210,14 +230,17 @@ class AutenticacaoArtistaTests(APITestCase):
         self.assertEqual(nomes, ["Rush"])
 
     def test_sem_header_authorization_retorna_401(self):
+        """Sem o header Authorization, todas as requisições respondem 401."""
         self.assert_recusa_com_401()
 
     def test_token_invalido_retorna_401(self):
+        """Com um token que não existe, todas as requisições respondem 401."""
         self.client.credentials(HTTP_AUTHORIZATION="Token invalido")
 
         self.assert_recusa_com_401()
 
     def test_token_valido_e_aceito(self):
+        """Com um token válido, cada requisição responde seu status de sucesso."""
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
         esperados = {
             "lista": status.HTTP_200_OK,
@@ -260,6 +283,7 @@ class AlbumApiTests(APITestCase):
         }
 
     def test_criar_album_retorna_201_com_o_album_criado(self):
+        """POST responde 201 com todos os campos e grava o álbum no banco."""
         resposta = self.client.post(self.url, self.dados, format="json")
 
         self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
@@ -280,6 +304,7 @@ class AlbumApiTests(APITestCase):
         self.assertEqual(album.artista, self.rush)
 
     def test_artista_e_enviado_e_devolvido_como_id(self):
+        """O campo artista é um id na criação e no detalhe, não um objeto."""
         resposta = self.client.post(self.url, self.dados, format="json")
         detalhe = self.client.get(self.url_detalhe)
 
@@ -287,6 +312,7 @@ class AlbumApiTests(APITestCase):
         self.assertEqual(detalhe.data["artista"], self.rush.pk)
 
     def test_procurar_album_retorna_200(self):
+        """GET no detalhe responde 200 com o id e o título do álbum."""
         resposta = self.client.get(self.url_detalhe)
 
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
@@ -294,6 +320,7 @@ class AlbumApiTests(APITestCase):
         self.assertEqual(resposta.data["titulo"], "Moving Pictures")
 
     def test_lista_paginada_retorna_200(self):
+        """GET na lista responde 200 no formato paginado do DRF."""
         resposta = self.client.get(self.url)
 
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
@@ -301,6 +328,7 @@ class AlbumApiTests(APITestCase):
         self.assertEqual(resposta.data["count"], 1)
 
     def test_lista_ordenada_por_titulo_sem_diferenciar_caixa(self):
+        """A lista vem em ordem de título, sem diferenciar caixa (ADR 0006)."""
         # "abacab" em minúscula: com ordering = ["titulo"] ele iria para o fim.
         for titulo in ["Signals", "abacab", "Fragile"]:
             Album.objects.create(titulo=titulo, artista=self.yes)
@@ -311,6 +339,7 @@ class AlbumApiTests(APITestCase):
         self.assertEqual(titulos, ["abacab", "Fragile", "Moving Pictures", "Signals"])
 
     def test_substitui_album_com_put_retorna_200(self):
+        """PUT troca o título e o artista do álbum na resposta e no banco."""
         dados = {**self.dados, "titulo": "Fragile", "artista": self.yes.pk}
 
         resposta = self.client.put(self.url_detalhe, dados, format="json")
@@ -323,6 +352,7 @@ class AlbumApiTests(APITestCase):
         self.assertEqual(self.album.artista, self.yes)
 
     def test_atualiza_album_com_patch_retorna_200(self):
+        """PATCH muda só o campo enviado e mantém os outros."""
         resposta = self.client.patch(
             self.url_detalhe, {"genero": "Progressivo"}, format="json"
         )
@@ -334,12 +364,14 @@ class AlbumApiTests(APITestCase):
         self.assertEqual(resposta.data["ano_lancamento"], 1981)
 
     def test_excluir_album_retorna_204(self):
+        """DELETE responde 204 e apaga o álbum do banco."""
         resposta = self.client.delete(self.url_detalhe)
 
         self.assertEqual(resposta.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Album.objects.filter(pk=self.album.pk).exists())
 
     def test_id_inexistente_retorna_404(self):
+        """GET, PUT, PATCH e DELETE de um id que não existe respondem 404."""
         requisicoes = {
             "get": lambda: self.client.get(self.url_inexistente),
             "put": lambda: self.client.put(
@@ -357,6 +389,7 @@ class AlbumApiTests(APITestCase):
         self.assertEqual(Album.objects.count(), 1)
 
     def test_avaliado_em_enviado_pelo_cliente_e_ignorado(self):
+        """avaliado_em é somente leitura: POST e PATCH ignoram o valor enviado."""
         enviado = "2020-01-01T12:00:00Z"
         criacao = self.client.post(
             self.url, {**self.dados, "avaliado_em": enviado}, format="json"
@@ -395,6 +428,7 @@ class AutenticacaoAlbumTests(APITestCase):
         }
 
     def test_sem_token_retorna_401(self):
+        """Sem token, toda requisição responde 401 e nada muda no banco."""
         for descricao, requisicao in self.requisicoes.items():
             with self.subTest(descricao):
                 resposta = requisicao()
