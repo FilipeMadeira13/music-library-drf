@@ -37,8 +37,9 @@ Atualizado em 2026-12-07. Detalhes de cada sessão em [progresso.md](progresso.m
 | T09 | Concluída (PR #14) |
 | T10 | Concluída (PR #15) |
 | T11 | Concluída (PR #17) |
-| T12 | **Próxima** |
-| T13–T24 | A fazer |
+| T12 | Concluída (PR #18) |
+| T13 | **Próxima** |
+| T14–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -180,12 +181,12 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 ### T12 – Validar o ano de lançamento
 **Requisitos:** RF05, RNF05, RNF08 · **Depende de:** T10
 
-- [ ] `ano_lancamento = 1900` → aceito.
-- [ ] `ano_lancamento` igual ao ano atual → aceito.
-- [ ] `1899` → 400 com a chave `ano_lancamento`.
-- [ ] O ano atual + 1 → 400 com a chave `ano_lancamento`.
-- [ ] `null` ou campo ausente → aceito.
-- [ ] O ano atual é calculado na hora, no fuso local (`timezone.localdate().year`), não fica fixo no código. Os testes também calculam o ano.
+- [x] `ano_lancamento = 1900` → aceito.
+- [x] `ano_lancamento` igual ao ano atual → aceito.
+- [x] `1899` → 400 com a chave `ano_lancamento`.
+- [x] O ano atual + 1 → 400 com a chave `ano_lancamento`.
+- [x] `null` ou campo ausente → aceito.
+- [x] O ano atual é calculado na hora, no fuso local (`timezone.localdate().year`), não fica fixo no código. Os testes também calculam o ano.
 
 ### T13 – Título único por artista
 **Requisitos:** RF06, RNF05 · **Depende de:** T10

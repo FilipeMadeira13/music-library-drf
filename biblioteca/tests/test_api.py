@@ -1,7 +1,10 @@
 import secrets
+from datetime import UTC, datetime
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
@@ -493,3 +496,93 @@ class CamposObrigatoriosAlbumTests(APITestCase):
         self.assertIsNone(resposta.data["nota"])
         self.assertIsNone(resposta.data["avaliado_em"])
         self.assertEqual(resposta.data["genero"], "")
+
+
+class AnoLancamentoAlbumTests(APITestCase):
+    """T12: o ano de lançamento vai de 1900 até o ano atual, no fuso local."""
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.rush = Artista.objects.create(nome="Rush")
+        self.ano_atual = timezone.localdate().year
+
+    def criar_album(self, ano: int | None):
+        # O título muda com o ano para não esbarrar no título único por artista.
+        dados = {
+            "titulo": f"Álbum de {ano}",
+            "artista": self.rush.pk,
+            "ano_lancamento": ano,
+        }
+        return self.client.post(self.url, dados, format="json")
+
+    def test_anos_nos_limites_sao_aceitos(self):
+        """1900 e o ano atual são aceitos."""
+        for ano in [1900, self.ano_atual]:
+            with self.subTest(ano=ano):
+                resposta = self.criar_album(ano)
+
+                self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+                self.assertEqual(resposta.data["ano_lancamento"], ano)
+
+    def test_anos_fora_dos_limites_retornam_400(self):
+        """1899 e o ano que vem respondem 400 só com a chave ano_lancamento."""
+        mensagem = f"O ano de lançamento deve estar entre 1900 e {self.ano_atual}."
+        for ano in [1899, self.ano_atual + 1]:
+            with self.subTest(ano=ano):
+                resposta = self.criar_album(ano)
+
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(resposta.data, {"ano_lancamento": [mensagem]})
+        self.assertFalse(Album.objects.exists())
+
+    def test_ano_nulo_e_aceito(self):
+        """O ano pode ser enviado como null."""
+        resposta = self.criar_album(None)
+
+        self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+        self.assertIsNone(resposta.data["ano_lancamento"])
+
+    def test_ano_ausente_e_aceito(self):
+        """O ano pode ficar fora do corpo da requisição."""
+        dados = {"titulo": "2112", "artista": self.rush.pk}
+
+        resposta = self.client.post(self.url, dados, format="json")
+
+        self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+        self.assertIsNone(resposta.data["ano_lancamento"])
+
+    def test_editar_para_ano_invalido_retorna_400(self):
+        """PATCH com ano inválido responde 400 e mantém o ano anterior."""
+        album = Album.objects.create(
+            titulo="2112", artista=self.rush, ano_lancamento=1976
+        )
+        url_detalhe = reverse("album-detail", args=[album.pk])
+
+        resposta = self.client.patch(
+            url_detalhe, {"ano_lancamento": 1899}, format="json"
+        )
+
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("ano_lancamento", resposta.data)
+        album.refresh_from_db()
+        self.assertEqual(album.ano_lancamento, 1976)
+
+    def test_ano_atual_vira_na_meia_noite_local(self):
+        """O ano que vem só é aceito depois da meia-noite em Fortaleza."""
+        ano_que_vem = self.ano_atual + 1
+        # Fortaleza é UTC-3: 2h59 em UTC ainda são 23h59 de 31/12 no fuso local.
+        antes = datetime(ano_que_vem, 1, 1, 2, 59, tzinfo=UTC)
+        depois = datetime(ano_que_vem, 1, 1, 3, 0, tzinfo=UTC)
+
+        with patch("django.utils.timezone.now", return_value=antes):
+            recusado = self.criar_album(ano_que_vem)
+        with patch("django.utils.timezone.now", return_value=depois):
+            aceito = self.criar_album(ano_que_vem)
+
+        self.assertEqual(recusado.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(aceito.status_code, status.HTTP_201_CREATED)
