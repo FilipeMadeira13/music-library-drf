@@ -15,6 +15,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T11 – Campos obrigatórios do álbum – 2026-12-07
+
+### Adicionado
+- T11: testes `CamposObrigatoriosAlbumTests` em `test_api.py`: sem `titulo` → 400 em `titulo`; sem `artista` ou com id inexistente → 400 em `artista`; só com `titulo` e `artista` → 201, com `ano_lancamento`, `nota` e `avaliado_em` nulos e `genero` vazio. Nenhuma mudança de código: o `ModelSerializer` tira essas regras do model.
+
 ## T10 – CRUD de `/api/albuns/` – 2026-12-05
 
 ### Adicionado

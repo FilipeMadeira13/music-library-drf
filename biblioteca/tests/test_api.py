@@ -440,3 +440,56 @@ class AutenticacaoAlbumTests(APITestCase):
         self.assertEqual(
             list(Album.objects.values_list("titulo", "genero")), [("2112", "")]
         )
+
+
+class CamposObrigatoriosAlbumTests(APITestCase):
+    """T11: só título e artista são obrigatórios no álbum."""
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.rush = Artista.objects.create(nome="Rush")
+
+    def test_sem_titulo_retorna_400(self):
+        """POST sem título responde 400 só com a chave titulo."""
+        resposta = self.client.post(self.url, {"artista": self.rush.pk}, format="json")
+
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(resposta.data, {"titulo": ["Este campo é obrigatório."]})
+        self.assertFalse(Album.objects.exists())
+
+    def test_sem_artista_retorna_400(self):
+        """POST sem artista responde 400 só com a chave artista."""
+        resposta = self.client.post(self.url, {"titulo": "2112"}, format="json")
+
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(resposta.data, {"artista": ["Este campo é obrigatório."]})
+        self.assertFalse(Album.objects.exists())
+
+    def test_artista_inexistente_retorna_400(self):
+        """POST com o id de um artista que não existe dá 400 na chave artista."""
+        # Só existe um artista, então o id seguinte não existe no banco.
+        dados = {"titulo": "2112", "artista": self.rush.pk + 1}
+
+        resposta = self.client.post(self.url, dados, format="json")
+
+        # 400 e não 404: a URL existe, o que está errado é um campo do corpo.
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(set(resposta.data), {"artista"})
+        self.assertFalse(Album.objects.exists())
+
+    def test_so_titulo_e_artista_retorna_201(self):
+        """Só com título e artista, o álbum é criado com os outros campos vazios."""
+        dados = {"titulo": "2112", "artista": self.rush.pk}
+
+        resposta = self.client.post(self.url, dados, format="json")
+
+        self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+        self.assertIsNone(resposta.data["ano_lancamento"])
+        self.assertIsNone(resposta.data["nota"])
+        self.assertIsNone(resposta.data["avaliado_em"])
+        self.assertEqual(resposta.data["genero"], "")
