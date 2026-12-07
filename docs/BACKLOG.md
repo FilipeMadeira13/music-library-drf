@@ -37,7 +37,7 @@ Atualizado em 2026-12-07. Detalhes de cada sessão em [progresso.md](progresso.m
 | T09 | Concluída (PR #14) |
 | T10 | Concluída (PR #15) |
 | T11 | Concluída (PR #17) |
-| T12 | Concluída |
+| T12 | Concluída (PR #18) |
 | T13 | **Próxima** |
 | T14–T24 | A fazer |
 
