@@ -15,6 +15,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T12 – Validar o ano de lançamento – 2026-12-07
+
+### Adicionado
+- T12: `AlbumSerializer.validate_ano_lancamento`: ano antes de 1900 ou depois do ano atual (no fuso local) → 400 com `{"ano_lancamento": ["O ano de lançamento deve estar entre 1900 e <ano atual>."]}`; `null` ou ausente é aceito.
+- T12: testes `AnoLancamentoAlbumTests` em `test_api.py`: limites (1899, 1900, ano atual e ano atual + 1), ano nulo e ausente, edição com ano inválido e a virada do ano à meia-noite de Fortaleza.
+
+### Alterado
+- Docs: README cita a validação do ano.
+
 ## T11 – Campos obrigatórios do álbum – 2026-12-07
 
 ### Adicionado

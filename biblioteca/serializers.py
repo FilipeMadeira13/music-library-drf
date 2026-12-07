@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from biblioteca.models import Album, Artista
@@ -34,3 +35,15 @@ class AlbumSerializer(serializers.ModelSerializer):
         ]
         # O servidor é quem preenche avaliado_em (T15); o valor enviado é ignorado.
         read_only_fields = ["avaliado_em"]
+
+    def validate_ano_lancamento(self, valor: int | None) -> int | None:
+        # O DRF chama este método também quando o cliente envia null.
+        if valor is None:
+            return valor
+        # Calculado a cada validação e no fuso local (ADR 0002).
+        ano_atual = timezone.localdate().year
+        if not 1900 <= valor <= ano_atual:
+            raise serializers.ValidationError(
+                f"O ano de lançamento deve estar entre 1900 e {ano_atual}."
+            )
+        return valor
