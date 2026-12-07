@@ -7,7 +7,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | Tema | Decisão |
 |---|---|
 | `avaliado_em` | `DateTimeField`. Só muda quando a nota é dada pela primeira vez ou quando o valor dela muda. |
-| Unicidade | Nome do artista e trio título+artista+ano de lançamento, ignorando maiúsculas/minúsculas. "Sem ano" conta como um valor (ADR 0008). |
+| Unicidade | Nome do artista e trio título+artista+ano de lançamento, ignorando maiúsculas/minúsculas. "Sem ano" conta como um valor (ADR 0008). No SQLite, a caixa só é ignorada em letras sem acento (ADR 0009). |
 | Apagar artista com álbuns | Responde **409 Conflict**. |
 | Token | Obtido com `POST /api/token/` (`obtain_auth_token`). |
 | Paginação | `PageNumberPagination` com `page_size = 20`. |

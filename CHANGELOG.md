@@ -6,6 +6,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 ## [Não lançado]
 
 ### Adicionado
+- ADR 0009: a caixa só é ignorada em letras sem acento (limite do SQLite, aceito).
 - ADR 0007: `nota` sai como texto no JSON (`"7.5"`), padrão do DRF mantido.
 
 ### Alterado
