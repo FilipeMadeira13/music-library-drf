@@ -67,8 +67,8 @@ Campos e constraints: BACKLOG T05 e T09. `avaliado_em` é somente leitura na API
 
 ## Regras de negócio (todas precisam de teste)
 
-- **Unicidade sem diferenciar caixa**: nome do artista e título+artista. O DRF não valida sozinho constraints com `Lower()`; escreva a validação no serializer (`validate_nome`, `validate`), excluindo a própria instância na edição.
-  - Mensagens: `"Já existe um artista com esse nome."` e `"Este artista já tem um álbum com esse título."`
+- **Unicidade sem diferenciar caixa**: nome do artista e título+artista+ano de lançamento ("sem ano" conta como um valor, ADR 0008). O DRF não valida sozinho constraints com `Lower()`; escreva a validação no serializer (`validate_nome`, `validate`), excluindo a própria instância na edição.
+  - Mensagens: `"Já existe um artista com esse nome."` e, na chave `titulo`, `"Este artista já tem um álbum com esse título e ano de lançamento."` ou `"Este artista já tem um álbum com esse título sem ano de lançamento."`
 - **Nota**: de 0 a 10 em passos de 0.5, opcional (`null` = "quero ouvir"). Valores inválidos → `{"nota": ["A nota deve ir de 0 a 10 em passos de 0.5."]}`. Use `Decimal`, não `float`, para checar o passo. A API devolve a nota como texto (`"7.5"`, ADR 0007): nos testes, compare com texto ou `Decimal`.
 - **Ano de lançamento**: entre 1900 e o ano atual, calculado na hora no fuso local com `timezone.localdate().year` (nunca fixo, nem nos testes). Não use `timezone.now().year`: ele devolve o ano em UTC, que vira 3h antes da meia-noite local.
 - **`avaliado_em`**: recebe `timezone.now()` quando a nota é dada pela primeira vez ou muda de valor; não muda se a mesma nota for reenviada ou se o `PATCH` não tocar em `nota`; volta a `null` quando a nota é removida.

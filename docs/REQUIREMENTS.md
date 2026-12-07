@@ -27,7 +27,7 @@ Só eu (usuário único).
 | nota | não | ver RF07 |
 | avaliado_em | — | preenchido pela API |
 
-- RF06: Não pode haver dois álbuns com o mesmo título para o mesmo artista.
+- RF06: Não pode haver dois álbuns com o mesmo título e o mesmo ano de lançamento para o mesmo artista. "Sem ano" conta como um valor: só pode haver um álbum sem ano com cada título.
 
 ### Avaliação
 - RF07: A nota vai de 0 a 10, em passos de 0.5 (ex.: 7.5 é válido, 7.3 não).

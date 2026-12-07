@@ -47,3 +47,29 @@ class AlbumSerializer(serializers.ModelSerializer):
                 f"O ano de lançamento deve estar entre 1900 e {ano_atual}."
             )
         return valor
+
+    def validate(self, attrs: dict) -> dict:
+        # A regra cruza três campos, por isso fica aqui e não em validate_titulo.
+        # Campo não enviado: na edição vale o da instância; na criação, só o ano
+        # pode faltar, e fica None.
+        titulo = attrs.get("titulo", getattr(self.instance, "titulo", None))
+        artista = attrs.get("artista", getattr(self.instance, "artista", None))
+        ano = attrs.get(
+            "ano_lancamento", getattr(self.instance, "ano_lancamento", None)
+        )
+
+        # Com ano None, o Django gera IS NULL: "sem ano" conta como um valor (ADR 0008).
+        albuns = Album.objects.filter(
+            titulo__iexact=titulo, artista=artista, ano_lancamento=ano
+        )
+        if self.instance is not None:
+            albuns = albuns.exclude(pk=self.instance.pk)
+        if albuns.exists():
+            if ano is None:
+                final = "sem ano de lançamento"
+            else:
+                final = "e ano de lançamento"
+            raise serializers.ValidationError(
+                {"titulo": f"Este artista já tem um álbum com esse título {final}."}
+            )
+        return attrs
