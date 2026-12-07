@@ -29,14 +29,14 @@ Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill
 - **2026-11-26** – T01: `d768eac` first commit; `128e7df` `SECRET_KEY` no `.env` e README. T02: `864ae6a` lê `DJANGO_SECRET_KEY` do ambiente (PR #1, merge `7e9b12f`).
 
 ### Onde paramos
-- `main` em `11290ed`, igual ao `origin/main`. O fechamento da sessão está commitado na branch local `progresso-t13`, sem push nem PR.
+- `main` em `11290ed`, igual ao `origin/main`. O fechamento da sessão está na branch `progresso-t13` (PR #20).
 - `python manage.py test`: 61 testes, OK (rodado no fechamento). Migrações aplicadas até a `0004` no banco local, nenhuma pendente.
 - E0, E1 e E2 concluídas; a próxima é a E3 (avaliação).
 - Conhecido e deixado para as próximas tarefas: a nota ainda não é validada em passos de 0.5 nem no intervalo de 0 a 10 (T14); `avaliado_em` ainda não é preenchido (T15).
 - `biblioteca/models.py` continua fora do estilo do Black (linha 24, o `ForeignKey`, com 89 caracteres); pela ADR 0004 basta salvá-lo no VS Code.
 
 ### Próximos passos
-1. Mergear `progresso-t13` em `main`.
+1. Mergear o PR #20 (`progresso-t13`) em `main`.
 2. **T14 – Validar a nota**: branch `t14-validar-nota`; CA: aceita `0`, `0.5`, `7`, `7.5`, `10`, `null` e campo ausente; recusa `7.3`, `11`, `-1`, `10.5` e `"abc"` → 400 na chave `nota`. Checar o passo com `Decimal`, não `float`.
 3. **T15 – Preencher `avaliado_em`**: hora fixada nos testes com `patch("django.utils.timezone.now")`.
 4. Depois: T16 (409 ao apagar artista com álbuns).
