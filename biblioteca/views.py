@@ -3,6 +3,7 @@ from rest_framework import status, viewsets
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from biblioteca.filters import AlbumFilter
 from biblioteca.models import Album, Artista
 from biblioteca.serializers import AlbumSerializer, ArtistaSerializer
 
@@ -26,3 +27,4 @@ class ArtistaViewSet(viewsets.ModelViewSet):
 class AlbumViewSet(viewsets.ModelViewSet):
     queryset = Album.objects.all()
     serializer_class = AlbumSerializer
+    filterset_class = AlbumFilter
