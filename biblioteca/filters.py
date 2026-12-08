@@ -14,6 +14,10 @@ class AlbumFilter(filters.FilterSet):
         coerce=lambda valor: valor == "true",
     )
 
+    # Igual, e não "contém": ?genero=rock não encontra "Indie Rock". No SQLite, a
+    # caixa só é ignorada em letras sem acento (ADR 0009).
+    genero = filters.CharFilter(lookup_expr="iexact")
+
     # A ForeignKey vira um ModelChoiceFilter: ele procura o id entre os artistas
     # e, se não achar, a API responde 400 em vez de uma lista vazia.
     class Meta:

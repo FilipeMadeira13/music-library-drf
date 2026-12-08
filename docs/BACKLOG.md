@@ -45,8 +45,9 @@ Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.m
 | T16 | Concluída (PR #23) |
 | T17 | Concluída (PR #24) |
 | T18 | Concluída (PR #25) |
-| T19 | **Próxima** |
-| T20–T24 | A fazer |
+| T19 | Concluída (sem PR ainda) |
+| T20 | **Próxima** |
+| T21–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -276,9 +277,9 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 ### T19 – Filtrar por gênero (`?genero=`)
 **Requisitos:** RF13 · **Depende de:** T17
 
-- [ ] `?genero=rock` encontra os álbuns com gênero "Rock" e "ROCK".
-- [ ] `?genero=rock` não encontra "Indie Rock".
-- [ ] Gênero sem álbuns → lista vazia (200).
+- [x] `?genero=rock` encontra os álbuns com gênero "Rock" e "ROCK".
+- [x] `?genero=rock` não encontra "Indie Rock".
+- [x] Gênero sem álbuns → lista vazia (200).
 
 ### T20 – Ordenar (`?ordering=`)
 **Requisitos:** RF14 · **Depende de:** T10
