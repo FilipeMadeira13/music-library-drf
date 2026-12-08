@@ -42,8 +42,9 @@ Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.m
 | T13 | Concluída (PR #19) |
 | T14 | Concluída (PR #21) |
 | T15 | Concluída (PR #22) |
-| T16 | **Próxima** |
-| T17–T24 | A fazer |
+| T16 | Concluída (PR #23) |
+| T17 | **Próxima** |
+| T18–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -243,9 +244,9 @@ Os testes fixam a hora com `unittest.mock.patch` em `django.utils.timezone.now`.
 
 Tratar `ProtectedError` no `destroy` do `ArtistaViewSet`.
 
-- [ ] `DELETE` de um artista com álbuns → 409 com `{"detail": "Artista possui álbuns e não pode ser apagado."}`.
-- [ ] Depois do 409, o artista e os álbuns continuam no banco.
-- [ ] Depois de apagar todos os álbuns dele, o `DELETE` do artista → 204.
+- [x] `DELETE` de um artista com álbuns → 409 com `{"detail": "Artista possui álbuns e não pode ser apagado."}`.
+- [x] Depois do 409, o artista e os álbuns continuam no banco.
+- [x] Depois de apagar todos os álbuns dele, o `DELETE` do artista → 204.
 
 ---
 

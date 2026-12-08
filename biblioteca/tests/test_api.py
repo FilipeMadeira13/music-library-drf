@@ -257,6 +257,52 @@ class AutenticacaoArtistaTests(APITestCase):
                 self.assertEqual(requisicao().status_code, esperados[descricao])
 
 
+class ProtecaoArtistaTests(APITestCase):
+    """T16: artista com álbuns não pode ser apagado."""
+
+    def setUp(self) -> None:
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.rush = Artista.objects.create(nome="Rush")
+        self.albuns = [
+            Album.objects.create(titulo=titulo, artista=self.rush)
+            for titulo in ["2112", "Signals"]
+        ]
+        self.url_detalhe = reverse("artista-detail", args=[self.rush.pk])
+
+    def test_apagar_artista_com_albuns_retorna_409(self):
+        """DELETE de um artista com álbuns responde 409 com a mensagem em detail."""
+        resposta = self.client.delete(self.url_detalhe)
+
+        self.assertEqual(resposta.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(
+            resposta.data,
+            {"detail": "Artista possui álbuns e não pode ser apagado."},
+        )
+
+    def test_409_mantem_artista_e_albuns(self):
+        """Depois do 409, o artista e os álbuns continuam no banco."""
+        self.client.delete(self.url_detalhe)
+
+        self.assertTrue(Artista.objects.filter(pk=self.rush.pk).exists())
+        self.assertCountEqual(Album.objects.all(), self.albuns)
+
+    def test_apagar_artista_depois_dos_albuns_retorna_204(self):
+        """Só depois de apagar o último álbum o DELETE do artista responde 204."""
+        for album in self.albuns:
+            recusado = self.client.delete(self.url_detalhe)
+            self.assertEqual(recusado.status_code, status.HTTP_409_CONFLICT)
+            self.client.delete(reverse("album-detail", args=[album.pk]))
+
+        resposta = self.client.delete(self.url_detalhe)
+
+        self.assertEqual(resposta.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Artista.objects.filter(pk=self.rush.pk).exists())
+
+
 class AlbumApiTests(APITestCase):
     """T10: CRUD de /api/albuns/."""
 

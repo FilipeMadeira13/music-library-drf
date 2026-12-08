@@ -16,6 +16,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T16 – Recusar a remoção de artista com álbuns – 2026-12-08
+
+### Adicionado
+- T16: `ArtistaViewSet.destroy` trata o `ProtectedError`: `DELETE` de artista com álbuns → 409 com `{"detail": "Artista possui álbuns e não pode ser apagado."}`. Antes, respondia 500.
+- T16: testes `ProtecaoArtistaTests` em `test_api.py`.
+
 ## T15 – Preencher `avaliado_em` – 2026-12-08
 
 ### Adicionado
