@@ -901,6 +901,68 @@ class FiltroGeneroAlbumTests(APITestCase):
         self.assertEqual(resposta.data["results"], [])
 
 
+class OrdenacaoAlbumTests(APITestCase):
+    """T20: ordenação da lista de álbuns com ?ordering=."""
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        rush = Artista.objects.create(nome="Rush")
+        # Cada campo leva a uma ordem diferente, e nenhuma é a de criação.
+        # A nota 10 também distingue a ordem numérica da alfabética.
+        for titulo, ano, nota, genero in [
+            ("Moving Pictures", 1981, 10, "B"),
+            ("Signals", 1982, None, "A"),
+            ("Hemispheres", 1978, 9, "D"),
+            ("Presto", 1989, 0, "C"),
+        ]:
+            Album.objects.create(
+                titulo=titulo,
+                artista=rush,
+                ano_lancamento=ano,
+                nota=nota,
+                genero=genero,
+            )
+
+    def listar(self, ordering: str, campo: str) -> list:
+        """Lista os álbuns na ordem pedida e devolve os valores de um campo."""
+        resposta = self.client.get(self.url, {"ordering": ordering})
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        return [album[campo] for album in resposta.data["results"]]
+
+    def test_ordena_pelos_campos_permitidos(self):
+        """nota, ano_lancamento e titulo ordenam nos dois sentidos."""
+        titulos = ["Hemispheres", "Moving Pictures", "Presto", "Signals"]
+        casos = [
+            ("nota", [None, 0, 9, 10]),
+            ("ano_lancamento", [1978, 1981, 1982, 1989]),
+            ("titulo", titulos),
+        ]
+
+        for campo, crescente in casos:
+            with self.subTest(ordering=campo):
+                self.assertEqual(self.listar(campo, campo), crescente)
+            with self.subTest(ordering=f"-{campo}"):
+                self.assertEqual(self.listar(f"-{campo}", campo), crescente[::-1])
+
+    def test_nota_decrescente_deixa_sem_nota_no_fim(self):
+        """Em ?ordering=-nota, o álbum sem nota vem depois até da nota 0."""
+        self.assertEqual(self.listar("-nota", "nota"), [10, 9, 0, None])
+
+    def test_campo_nao_permitido_usa_a_ordem_padrao(self):
+        """?ordering=genero é ignorado e vale a ordem por título."""
+        for ordering in ["genero", "-genero"]:
+            with self.subTest(ordering=ordering):
+                self.assertEqual(
+                    self.listar(ordering, "titulo"),
+                    ["Hemispheres", "Moving Pictures", "Presto", "Signals"],
+                )
+
+
 class TituloUnicoAlbumTests(APITestCase):
     """T13: título único por artista e ano de lançamento, sem diferenciar caixa."""
 

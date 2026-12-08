@@ -16,6 +16,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T20 – Ordenar – 2026-12-08
+
+### Adicionado
+- T20: `AlbumViewSet.ordering_fields`: `GET /api/albuns/?ordering=` aceita `nota`, `ano_lancamento` e `titulo`, com `-` na frente para a ordem decrescente. Em `-nota`, os álbuns sem nota ficam no fim.
+- T20: testes `OrdenacaoAlbumTests` em `test_api.py`.
+
+### Alterado
+- T20: `?ordering=` com outro campo (ex.: `genero`) passa a ser ignorado, e vale a ordem por título. Antes, o DRF aceitava qualquer campo do serializer.
+
 ## T19 – Filtrar por gênero – 2026-12-08
 
 ### Adicionado
