@@ -2,7 +2,7 @@
 
 API REST em Django + Django REST Framework para cadastrar álbuns, dar notas e organizá-los por artista.
 
-> Estado atual: DRF configurado (autenticação por token, paginação, filtros; `pt-br`, fuso `America/Fortaleza`), endpoint `POST /api/token/` para obter o token, CRUD de `/api/artistas/` (nome obrigatório e único sem diferenciar maiúsculas; artista com álbuns não pode ser apagado) e CRUD de `/api/albuns/` (artista enviado como id; ano de lançamento entre 1900 e o ano atual; título único por artista e ano; nota inteira de 0 a 10, opcional; `avaliado_em` somente leitura, preenchido quando a nota é dada ou muda). A lista de álbuns pode ser filtrada por artista (`?artista=<id>`); os outros filtros ainda não foram implementados.
+> Estado atual: DRF configurado (autenticação por token, paginação, filtros; `pt-br`, fuso `America/Fortaleza`), endpoint `POST /api/token/` para obter o token, CRUD de `/api/artistas/` (nome obrigatório e único sem diferenciar maiúsculas; artista com álbuns não pode ser apagado) e CRUD de `/api/albuns/` (artista enviado como id; ano de lançamento entre 1900 e o ano atual; título único por artista e ano; nota inteira de 0 a 10, opcional; `avaliado_em` somente leitura, preenchido quando a nota é dada ou muda). A lista de álbuns pode ser filtrada por artista (`?artista=<id>`) e por ter ou não nota (`?sem_nota=true` ou `false`); o filtro por gênero ainda não foi implementado.
 
 ## Requisitos
 
@@ -47,7 +47,7 @@ curl -X POST http://127.0.0.1:8000/api/token/ -d "username=<usuario>&password=<s
 curl http://127.0.0.1:8000/api/artistas/ -H "Authorization: Token <chave>"
 ```
 
-Endpoints disponíveis: `/api/artistas/` e `/api/albuns/` (listar, criar, ver, editar e apagar). Nome de artista vazio ou já usado por outro artista, com qualquer caixa, responde 400. Ano de lançamento antes de 1900 ou depois do ano atual também, assim como nota que não seja um número inteiro de 0 a 10. O mesmo artista pode repetir um título em anos diferentes; repetir título e ano, ou ter dois álbuns sem ano com o mesmo título, responde 400. Apagar um artista que tem álbuns responde 409. `/api/albuns/?artista=<id>` lista só os álbuns desse artista; um id inexistente responde 400.
+Endpoints disponíveis: `/api/artistas/` e `/api/albuns/` (listar, criar, ver, editar e apagar). Nome de artista vazio ou já usado por outro artista, com qualquer caixa, responde 400. Ano de lançamento antes de 1900 ou depois do ano atual também, assim como nota que não seja um número inteiro de 0 a 10. O mesmo artista pode repetir um título em anos diferentes; repetir título e ano, ou ter dois álbuns sem ano com o mesmo título, responde 400. Apagar um artista que tem álbuns responde 409. `/api/albuns/?artista=<id>` lista só os álbuns desse artista; um id inexistente responde 400. `/api/albuns/?sem_nota=true` lista os álbuns sem nota ("quero ouvir") e `?sem_nota=false`, os com nota; outro valor responde 400.
 
 ## Testes
 

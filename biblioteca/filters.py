@@ -4,6 +4,16 @@ from biblioteca.models import Album
 
 
 class AlbumFilter(filters.FilterSet):
+    # Não é um BooleanFilter porque ele ignora valores inválidos: ?sem_nota=talvez
+    # devolveria todos os álbuns em vez de 400.
+    sem_nota = filters.TypedChoiceFilter(
+        field_name="nota",
+        lookup_expr="isnull",
+        choices=[("true", "Sim"), ("false", "Não")],
+        # isnull espera um bool, e o valor da URL chega como texto.
+        coerce=lambda valor: valor == "true",
+    )
+
     # A ForeignKey vira um ModelChoiceFilter: ele procura o id entre os artistas
     # e, se não achar, a API responde 400 em vez de uma lista vazia.
     class Meta:

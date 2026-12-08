@@ -44,8 +44,9 @@ Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.m
 | T15 | Concluída (PR #22) |
 | T16 | Concluída (PR #23) |
 | T17 | Concluída (PR #24) |
-| T18 | **Próxima** |
-| T19–T24 | A fazer |
+| T18 | Concluída (sem PR ainda) |
+| T19 | **Próxima** |
+| T20–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -265,12 +266,12 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 ### T18 – Lista "quero ouvir" (`?sem_nota=`)
 **Requisitos:** RF12 · **Depende de:** T17
 
-`BooleanFilter(field_name="nota", lookup_expr="isnull")`.
+`TypedChoiceFilter(field_name="nota", lookup_expr="isnull")` com as opções `true` e `false`. O `BooleanFilter`, previsto antes, ignora valores inválidos em vez de responder 400.
 
-- [ ] `?sem_nota=true` → só os álbuns sem nota.
-- [ ] `?sem_nota=false` → só os álbuns com nota.
-- [ ] Sem o parâmetro → todos os álbuns.
-- [ ] Valor inválido (ex.: `?sem_nota=talvez`) → 400.
+- [x] `?sem_nota=true` → só os álbuns sem nota.
+- [x] `?sem_nota=false` → só os álbuns com nota.
+- [x] Sem o parâmetro → todos os álbuns.
+- [x] Valor inválido (ex.: `?sem_nota=talvez`) → 400.
 
 ### T19 – Filtrar por gênero (`?genero=`)
 **Requisitos:** RF13 · **Depende de:** T17
