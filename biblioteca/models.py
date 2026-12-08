@@ -53,7 +53,8 @@ class Album(models.Model):
                 ),
             ),
         ]
-        ordering = [Lower("titulo")]
+        # O pk desempata títulos iguais, para a paginação não repetir nem pular álbuns.
+        ordering = [Lower("titulo"), "pk"]
 
     def __str__(self) -> str:
         return self.titulo
