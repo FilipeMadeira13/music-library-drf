@@ -24,7 +24,7 @@ class Album(models.Model):
     artista = models.ForeignKey(Artista, on_delete=models.PROTECT, related_name="albuns")
     ano_lancamento = models.PositiveSmallIntegerField(null=True, blank=True)
     genero = models.CharField(max_length=100, blank=True)
-    nota = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
+    nota = models.PositiveSmallIntegerField(null=True, blank=True)
     avaliado_em = models.DateTimeField(null=True, blank=True)
 
     class Meta:

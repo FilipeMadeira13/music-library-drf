@@ -16,6 +16,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T14 – Validar a nota – 2026-12-08
+
+### Adicionado
+- T14: `AlbumSerializer` recusa nota que não seja um número inteiro de 0 a 10 → 400 com `{"nota": ["A nota deve ser um número inteiro de 0 a 10."]}`; `null` ou ausente é aceito.
+- T14: testes `NotaAlbumTests` em `test_api.py`.
+- ADR 0010: nota inteira de 0 a 10 (substitui a ADR 0007).
+
+### Alterado
+- T14: a nota não aceita mais passos de 0.5. `Album.nota` passa de `DecimalField` a `PositiveSmallIntegerField` (migração `0005_alter_album_nota`) e sai como número no JSON (`7`), não mais como texto.
+- Docs: RF07, BACKLOG (decisões, T09, T14, T15 e T24), CLAUDE.md e README com a regra nova.
+
 ## T13 – Título único por artista e ano – 2026-12-07
 
 ### Adicionado
