@@ -825,6 +825,47 @@ class FiltroArtistaAlbumTests(APITestCase):
                 self.assertEqual(set(resposta.data), {"artista"})
 
 
+class FiltroSemNotaAlbumTests(APITestCase):
+    """T18: filtro ?sem_nota= na lista de álbuns ("quero ouvir")."""
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        rush = Artista.objects.create(nome="Rush")
+        Album.objects.create(titulo="2112", artista=rush, nota=9)
+        Album.objects.create(titulo="Presto", artista=rush, nota=0)
+        Album.objects.create(titulo="Signals", artista=rush)
+
+    def listar_titulos(self, **parametros) -> list[str]:
+        """Lista os álbuns com os parâmetros dados e devolve os títulos."""
+        resposta = self.client.get(self.url, parametros)
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        return [album["titulo"] for album in resposta.data["results"]]
+
+    def test_true_devolve_so_albuns_sem_nota(self):
+        """?sem_nota=true devolve só os álbuns sem nota; a nota 0 fica de fora."""
+        self.assertEqual(self.listar_titulos(sem_nota="true"), ["Signals"])
+
+    def test_false_devolve_so_albuns_com_nota(self):
+        """?sem_nota=false devolve só os álbuns com nota, inclusive a nota 0."""
+        self.assertEqual(self.listar_titulos(sem_nota="false"), ["2112", "Presto"])
+
+    def test_sem_o_parametro_devolve_todos(self):
+        """Sem o parâmetro, a lista traz álbuns com e sem nota."""
+        self.assertEqual(self.listar_titulos(), ["2112", "Presto", "Signals"])
+
+    def test_valor_invalido_retorna_400(self):
+        """Valor diferente de true e false responde 400 na chave sem_nota."""
+        resposta = self.client.get(self.url, {"sem_nota": "talvez"})
+
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(set(resposta.data), {"sem_nota"})
+
+
 class TituloUnicoAlbumTests(APITestCase):
     """T13: título único por artista e ano de lançamento, sem diferenciar caixa."""
 

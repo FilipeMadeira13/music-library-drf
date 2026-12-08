@@ -16,6 +16,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T18 – Lista "quero ouvir" – 2026-12-08
+
+### Adicionado
+- T18: `AlbumFilter.sem_nota`: `GET /api/albuns/?sem_nota=true` devolve só os álbuns sem nota, e `?sem_nota=false`, só os com nota. Qualquer outro valor → 400 na chave `sem_nota`.
+- T18: testes `FiltroSemNotaAlbumTests` em `test_api.py`.
+
+### Alterado
+- Docs: a T18 do BACKLOG cita `TypedChoiceFilter` em vez de `BooleanFilter`, que ignora valores inválidos.
+
 ## T17 – Filtrar por artista – 2026-12-08
 
 ### Adicionado
