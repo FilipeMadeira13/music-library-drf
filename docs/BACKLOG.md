@@ -46,8 +46,9 @@ Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.m
 | T17 | Concluída (PR #24) |
 | T18 | Concluída (PR #25) |
 | T19 | Concluída (PR #26) |
-| T20 | **Próxima** |
-| T21–T24 | A fazer |
+| T20 | Concluída (PR #27) |
+| T21 | **Próxima** |
+| T22–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -286,9 +287,9 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 
 `ordering_fields = ["nota", "ano_lancamento", "titulo"]`.
 
-- [ ] `nota`, `-nota`, `ano_lancamento`, `-ano_lancamento`, `titulo` e `-titulo` ordenam corretamente.
-- [ ] Em `?ordering=-nota`, os álbuns sem nota aparecem no fim.
-- [ ] Um campo não permitido (ex.: `?ordering=genero`) é ignorado e vale a ordem padrão por título.
+- [x] `nota`, `-nota`, `ano_lancamento`, `-ano_lancamento`, `titulo` e `-titulo` ordenam corretamente.
+- [x] Em `?ordering=-nota`, os álbuns sem nota aparecem no fim.
+- [x] Um campo não permitido (ex.: `?ordering=genero`) é ignorado e vale a ordem padrão por título.
 
 ### T21 – Combinar filtros e ordenação
 **Requisitos:** RF11 a RF14 · **Depende de:** T17, T18, T19, T20

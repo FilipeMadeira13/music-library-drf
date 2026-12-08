@@ -28,3 +28,5 @@ class AlbumViewSet(viewsets.ModelViewSet):
     queryset = Album.objects.all()
     serializer_class = AlbumSerializer
     filterset_class = AlbumFilter
+    # Sem esta lista, o OrderingFilter aceitaria qualquer campo do serializer.
+    ordering_fields = ["nota", "ano_lancamento", "titulo"]
