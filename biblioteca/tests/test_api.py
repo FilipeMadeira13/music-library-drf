@@ -647,6 +647,94 @@ class NotaAlbumTests(APITestCase):
         self.assertEqual(album.nota, 7)
 
 
+class AvaliadoEmAlbumTests(APITestCase):
+    """T15: avaliado_em guarda quando a nota atual foi dada."""
+
+    ANTES = datetime(2026, 1, 10, 12, 0, tzinfo=UTC)
+    AGORA = datetime(2026, 2, 20, 12, 0, tzinfo=UTC)
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.rush = Artista.objects.create(nome="Rush")
+        self.sem_nota = Album.objects.create(titulo="Signals", artista=self.rush)
+        self.com_nota = Album.objects.create(
+            titulo="2112", artista=self.rush, nota=7, avaliado_em=self.ANTES
+        )
+
+    def criar_album(self, **campos) -> Album:
+        """Cria um álbum pela API às AGORA e o devolve como está no banco."""
+        dados = {"titulo": "Hemispheres", "artista": self.rush.pk, **campos}
+        with patch("django.utils.timezone.now", return_value=self.AGORA):
+            resposta = self.client.post(self.url, dados, format="json")
+        self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+        return Album.objects.get(pk=resposta.data["id"])
+
+    def editar_album(self, album: Album, **campos) -> None:
+        """Edita o álbum pela API às AGORA e o recarrega do banco."""
+        url_detalhe = reverse("album-detail", args=[album.pk])
+        with patch("django.utils.timezone.now", return_value=self.AGORA):
+            resposta = self.client.patch(url_detalhe, campos, format="json")
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        album.refresh_from_db()
+
+    def test_criar_com_nota_grava_a_hora(self):
+        """Criar com nota preenche avaliado_em; a nota 0 também conta."""
+        for nota in [0, 8]:
+            with self.subTest(nota=nota):
+                album = self.criar_album(titulo=f"Álbum {nota}", nota=nota)
+
+                self.assertEqual(album.avaliado_em, self.AGORA)
+
+    def test_criar_sem_nota_deixa_nulo(self):
+        """Criar sem nota, ou com nota null, deixa avaliado_em nulo."""
+        for titulo, campos in [("Ausente", {}), ("Nula", {"nota": None})]:
+            with self.subTest(titulo=titulo):
+                album = self.criar_album(titulo=titulo, **campos)
+
+                self.assertIsNone(album.avaliado_em)
+
+    def test_dar_a_primeira_nota_grava_a_hora(self):
+        """Dar nota a um álbum que não tinha preenche avaliado_em."""
+        self.editar_album(self.sem_nota, nota=0)
+
+        self.assertEqual(self.sem_nota.avaliado_em, self.AGORA)
+
+    def test_mudar_a_nota_grava_a_hora_nova(self):
+        """Trocar 7 por 8 atualiza avaliado_em."""
+        self.editar_album(self.com_nota, nota=8)
+
+        self.assertEqual(self.com_nota.nota, 8)
+        self.assertEqual(self.com_nota.avaliado_em, self.AGORA)
+
+    def test_reenviar_a_mesma_nota_nao_muda_a_hora(self):
+        """Reenviar a nota 7, como número ou texto, mantém avaliado_em."""
+        for nota in [7, "7"]:
+            with self.subTest(nota=nota):
+                self.editar_album(self.com_nota, nota=nota)
+
+                self.assertEqual(self.com_nota.avaliado_em, self.ANTES)
+
+    def test_editar_outro_campo_nao_muda_a_hora(self):
+        """PATCH sem nota mantém a nota e avaliado_em."""
+        self.editar_album(self.com_nota, genero="Rock")
+
+        self.assertEqual(self.com_nota.genero, "Rock")
+        self.assertEqual(self.com_nota.nota, 7)
+        self.assertEqual(self.com_nota.avaliado_em, self.ANTES)
+
+    def test_remover_a_nota_limpa_a_hora(self):
+        """Trocar a nota por null volta avaliado_em a null."""
+        self.editar_album(self.com_nota, nota=None)
+
+        self.assertIsNone(self.com_nota.nota)
+        self.assertIsNone(self.com_nota.avaliado_em)
+
+
 class TituloUnicoAlbumTests(APITestCase):
     """T13: título único por artista e ano de lançamento, sem diferenciar caixa."""
 

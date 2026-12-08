@@ -16,6 +16,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T15 – Preencher `avaliado_em` – 2026-12-08
+
+### Adicionado
+- T15: `AlbumSerializer.create` e `update` gravam a hora em `avaliado_em` quando a nota é dada ou muda de valor, e voltam o campo a `null` quando a nota é removida. Reenviar a mesma nota ou editar outro campo não altera a hora.
+- T15: testes `AvaliadoEmAlbumTests` em `test_api.py`.
+
 ## T14 – Validar a nota – 2026-12-08
 
 ### Adicionado
