@@ -16,6 +16,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T19 – Filtrar por gênero – 2026-12-08
+
+### Adicionado
+- T19: `AlbumFilter.genero`: `GET /api/albuns/?genero=rock` devolve os álbuns com gênero igual, sem diferenciar maiúsculas ("Rock" e "ROCK", mas não "Indie Rock").
+- T19: testes `FiltroGeneroAlbumTests` em `test_api.py`.
+
 ## T18 – Lista "quero ouvir" – 2026-12-08
 
 ### Adicionado

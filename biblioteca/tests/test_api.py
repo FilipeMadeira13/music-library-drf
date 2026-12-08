@@ -866,6 +866,41 @@ class FiltroSemNotaAlbumTests(APITestCase):
         self.assertEqual(set(resposta.data), {"sem_nota"})
 
 
+class FiltroGeneroAlbumTests(APITestCase):
+    """T19: filtro ?genero= na lista de álbuns."""
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        artista = Artista.objects.create(nome="Vários")
+        Album.objects.create(titulo="2112", artista=artista, genero="Rock")
+        Album.objects.create(titulo="Fragile", artista=artista, genero="ROCK")
+        Album.objects.create(titulo="Is This It", artista=artista, genero="Indie Rock")
+        Album.objects.create(titulo="Sem genero", artista=artista)
+
+    def test_filtra_pelo_genero_sem_diferenciar_caixa(self):
+        """?genero=rock encontra "Rock" e "ROCK", mas não "Indie Rock"."""
+        for genero in ["rock", "Rock", "ROCK"]:
+            with self.subTest(genero=genero):
+                resposta = self.client.get(self.url, {"genero": genero})
+
+                self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+                titulos = [album["titulo"] for album in resposta.data["results"]]
+                self.assertEqual(titulos, ["2112", "Fragile"])
+
+    def test_genero_sem_albuns_devolve_lista_vazia(self):
+        """Um gênero que nenhum álbum tem responde 200 sem resultados."""
+        resposta = self.client.get(self.url, {"genero": "jazz"})
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(resposta.data["count"], 0)
+        self.assertEqual(resposta.data["results"], [])
+
+
 class TituloUnicoAlbumTests(APITestCase):
     """T13: título único por artista e ano de lançamento, sem diferenciar caixa."""
 
