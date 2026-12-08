@@ -36,7 +36,7 @@ class AlbumSerializer(serializers.ModelSerializer):
             "nota",
             "avaliado_em",
         ]
-        # O servidor é quem preenche avaliado_em (T15); o valor enviado é ignorado.
+        # Preenchido em create e update; o valor enviado pelo cliente é ignorado.
         read_only_fields = ["avaliado_em"]
         # Aqui e não em validate_nota: o DRF só chama validate_nota depois de
         # converter o valor, e 7.5 e "abc" já falham na conversão (ADR 0010).
@@ -90,3 +90,17 @@ class AlbumSerializer(serializers.ModelSerializer):
                 {"titulo": f"Este artista já tem um álbum com esse título {final}."}
             )
         return attrs
+
+    def create(self, validated_data: dict) -> Album:
+        if validated_data.get("nota") is not None:
+            validated_data["avaliado_em"] = timezone.now()
+        return super().create(validated_data)
+
+    def update(self, instance: Album, validated_data: dict) -> Album:
+        # Sem nota no corpo, vale a atual: nada muda em avaliado_em.
+        # Aqui instance ainda tem a nota antiga; super().update() é que a troca.
+        nota = validated_data.get("nota", instance.nota)
+        if nota != instance.nota:
+            # Nota 0 é uma avaliação; só None significa "sem nota".
+            validated_data["avaliado_em"] = None if nota is None else timezone.now()
+        return super().update(instance, validated_data)

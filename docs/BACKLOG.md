@@ -41,8 +41,9 @@ Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.m
 | T12 | Concluída (PR #18) |
 | T13 | Concluída (PR #19) |
 | T14 | Concluída (PR #21) |
-| T15 | **Próxima** |
-| T16–T24 | A fazer |
+| T15 | Concluída (PR #22) |
+| T16 | **Próxima** |
+| T17–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -224,14 +225,14 @@ A nota passa a ser um número inteiro (ADR 0010): trocar o `DecimalField` da T09
 
 Os testes fixam a hora com `unittest.mock.patch` em `django.utils.timezone.now`.
 
-- [ ] Criar com nota → `avaliado_em` recebe a hora atual.
-- [ ] Criar sem nota → `avaliado_em` fica `null`.
-- [ ] Dar nota a um álbum que não tinha → `avaliado_em` recebe a hora atual.
-- [ ] Mudar a nota (7 → 8) → `avaliado_em` recebe a hora nova.
-- [ ] Reenviar a mesma nota (7 → 7) → `avaliado_em` não muda.
-- [ ] `PATCH` de outro campo, sem `nota` → `avaliado_em` não muda.
-- [ ] Mudar a nota para `null` → `avaliado_em` volta a `null`.
-- [ ] Só a nota atual é guardada; não existe model ou tabela de histórico (RF10).
+- [x] Criar com nota → `avaliado_em` recebe a hora atual.
+- [x] Criar sem nota → `avaliado_em` fica `null`.
+- [x] Dar nota a um álbum que não tinha → `avaliado_em` recebe a hora atual.
+- [x] Mudar a nota (7 → 8) → `avaliado_em` recebe a hora nova.
+- [x] Reenviar a mesma nota (7 → 7) → `avaliado_em` não muda.
+- [x] `PATCH` de outro campo, sem `nota` → `avaliado_em` não muda.
+- [x] Mudar a nota para `null` → `avaliado_em` volta a `null`.
+- [x] Só a nota atual é guardada; não existe model ou tabela de histórico (RF10).
 
 ---
 
