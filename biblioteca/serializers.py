@@ -20,6 +20,9 @@ class ArtistaSerializer(serializers.ModelSerializer):
         return valor
 
 
+ERRO_NOTA = "A nota deve ser um número inteiro de 0 a 10."
+
+
 class AlbumSerializer(serializers.ModelSerializer):
     # A ForeignKey vira um PrimaryKeyRelatedField: o artista entra e sai como id.
     class Meta:
@@ -35,6 +38,20 @@ class AlbumSerializer(serializers.ModelSerializer):
         ]
         # O servidor é quem preenche avaliado_em (T15); o valor enviado é ignorado.
         read_only_fields = ["avaliado_em"]
+        # Aqui e não em validate_nota: o DRF só chama validate_nota depois de
+        # converter o valor, e 7.5 e "abc" já falham na conversão (ADR 0010).
+        extra_kwargs = {
+            "nota": {
+                "min_value": 0,
+                "max_value": 10,
+                "error_messages": {
+                    "invalid": ERRO_NOTA,
+                    "min_value": ERRO_NOTA,
+                    "max_value": ERRO_NOTA,
+                    "max_string_length": ERRO_NOTA,
+                },
+            }
+        }
 
     def validate_ano_lancamento(self, valor: int | None) -> int | None:
         # O DRF chama este método também quando o cliente envia null.

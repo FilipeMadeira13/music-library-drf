@@ -30,7 +30,7 @@ Só eu (usuário único).
 - RF06: Não pode haver dois álbuns com o mesmo título e o mesmo ano de lançamento para o mesmo artista. "Sem ano" conta como um valor: só pode haver um álbum sem ano com cada título.
 
 ### Avaliação
-- RF07: A nota vai de 0 a 10, em passos de 0.5 (ex.: 7.5 é válido, 7.3 não).
+- RF07: A nota é um número inteiro de 0 a 10 (ex.: 7 é válido, 7.5 não).
 - RF08: A nota é opcional. Álbum sem nota significa "quero ouvir".
 - RF09: Ao dar ou mudar a nota, a API grava a data em `avaliado_em`. Ao remover a nota, `avaliado_em` volta a ficar vazio.
 - RF10: Só a nota atual é guardada (sem histórico).
@@ -62,7 +62,7 @@ Só eu (usuário único).
 
 ## Como sei que funciona
 - Consigo cadastrar um artista e alguns álbuns dele pela API, usando um token.
-- Consigo dar nota a um álbum, e notas inválidas (7.3, 11, -1) são recusadas.
+- Consigo dar nota a um álbum, e notas inválidas (7.5, 11, -1) são recusadas.
 - Consigo ver minha lista "quero ouvir" e meus álbuns ordenados pela nota.
 - Consigo ver todos os álbuns de um artista.
 - `python manage.py test` passa.

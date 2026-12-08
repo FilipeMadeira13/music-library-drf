@@ -7,6 +7,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | Tema | Decisão |
 |---|---|
 | `avaliado_em` | `DateTimeField`. Só muda quando a nota é dada pela primeira vez ou quando o valor dela muda. |
+| Nota | Número inteiro de 0 a 10, opcional. Sai como número no JSON (ADR 0010). |
 | Unicidade | Nome do artista e trio título+artista+ano de lançamento, ignorando maiúsculas/minúsculas. "Sem ano" conta como um valor (ADR 0008). No SQLite, a caixa só é ignorada em letras sem acento (ADR 0009). |
 | Apagar artista com álbuns | Responde **409 Conflict**. |
 | Token | Obtido com `POST /api/token/` (`obtain_auth_token`). |
@@ -23,7 +24,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-07. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -39,8 +40,9 @@ Atualizado em 2026-12-07. Detalhes de cada sessão em [progresso.md](progresso.m
 | T11 | Concluída (PR #17) |
 | T12 | Concluída (PR #18) |
 | T13 | Concluída (PR #19) |
-| T14 | **Próxima** |
-| T15–T24 | A fazer |
+| T14 | Concluída (PR #21) |
+| T15 | **Próxima** |
+| T16–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -151,7 +153,7 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 | `artista` | `ForeignKey(Artista, on_delete=PROTECT, related_name="albuns")` |
 | `ano_lancamento` | `PositiveSmallIntegerField(null=True, blank=True)` |
 | `genero` | `CharField(max_length=100, blank=True)` |
-| `nota` | `DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)` |
+| `nota` | `PositiveSmallIntegerField(null=True, blank=True)` (era `DecimalField` até a T14, ADR 0010) |
 | `avaliado_em` | `DateTimeField(null=True, blank=True)` |
 
 `UniqueConstraint(Lower("titulo"), "artista")`, trocada na T13 por duas que consideram o ano (ADR 0008). `Meta.ordering = [Lower("titulo")]` (ADR 0006).
@@ -210,10 +212,12 @@ Um artista pode ter álbuns homônimos de anos diferentes (ex.: os quatro primei
 ### T14 – Validar a nota
 **Requisitos:** RF07, RF08, RNF05 · **Depende de:** T10
 
-- [ ] Aceita `0`, `0.5`, `7`, `7.5` e `10`.
-- [ ] Aceita `null` e campo ausente ("quero ouvir").
-- [ ] Recusa `7.3`, `11`, `-1`, `10.5` e `"abc"` → 400 com `{"nota": ["A nota deve ir de 0 a 10 em passos de 0.5."]}`, ou com uma mensagem igualmente clara para valores que não são números.
-- [ ] A validação está no serializer ou em um validador reutilizável e é coberta por testes.
+A nota passa a ser um número inteiro (ADR 0010): trocar o `DecimalField` da T09 por `PositiveSmallIntegerField`.
+
+- [x] Aceita `0`, `7` e `10`, e os devolve como número.
+- [x] Aceita `null` e campo ausente ("quero ouvir").
+- [x] Recusa `0.5`, `7.3`, `7.5`, `10.5`, `11`, `-1` e `"abc"` → 400 com `{"nota": ["A nota deve ser um número inteiro de 0 a 10."]}`.
+- [x] A validação está no serializer ou em um validador reutilizável e é coberta por testes.
 
 ### T15 – Preencher `avaliado_em` automaticamente
 **Requisitos:** RF09, RF10 · **Depende de:** T14
@@ -224,7 +228,7 @@ Os testes fixam a hora com `unittest.mock.patch` em `django.utils.timezone.now`.
 - [ ] Criar sem nota → `avaliado_em` fica `null`.
 - [ ] Dar nota a um álbum que não tinha → `avaliado_em` recebe a hora atual.
 - [ ] Mudar a nota (7 → 8) → `avaliado_em` recebe a hora nova.
-- [ ] Reenviar a mesma nota (7.5 → 7.5) → `avaliado_em` não muda.
+- [ ] Reenviar a mesma nota (7 → 7) → `avaliado_em` não muda.
 - [ ] `PATCH` de outro campo, sem `nota` → `avaliado_em` não muda.
 - [ ] Mudar a nota para `null` → `avaliado_em` volta a `null`.
 - [ ] Só a nota atual é guardada; não existe model ou tabela de histórico (RF10).
@@ -315,7 +319,7 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 
 - [ ] Roteiro manual executado com sucesso:
   - Cadastrar um artista e alguns álbuns dele usando um token.
-  - Dar nota a um álbum; as notas 7.3, 11 e -1 são recusadas.
+  - Dar nota a um álbum; as notas 7.5, 11 e -1 são recusadas.
   - Ver a lista "quero ouvir" (`?sem_nota=true`) e os álbuns por nota (`?ordering=-nota`).
   - Ver todos os álbuns de um artista (`/api/artistas/<id>/albuns/`).
 - [ ] Existe pelo menos um teste para cada regra de negócio: nota (T14), unicidade (T07, T13), data de avaliação (T15) e proteção do artista (T16).

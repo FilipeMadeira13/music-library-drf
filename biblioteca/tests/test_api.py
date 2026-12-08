@@ -587,6 +587,66 @@ class AnoLancamentoAlbumTests(APITestCase):
         self.assertEqual(aceito.status_code, status.HTTP_201_CREATED)
 
 
+class NotaAlbumTests(APITestCase):
+    """T14: a nota é um número inteiro de 0 a 10, opcional."""
+
+    ERRO = {"nota": ["A nota deve ser um número inteiro de 0 a 10."]}
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.rush = Artista.objects.create(nome="Rush")
+
+    def criar_album(self, **campos):
+        dados = {"titulo": "2112", "artista": self.rush.pk, **campos}
+        return self.client.post(self.url, dados, format="json")
+
+    def test_notas_inteiras_de_0_a_10_sao_aceitas(self):
+        """Cada inteiro de 0 a 10 é aceito e devolvido como número."""
+        for nota in range(11):
+            with self.subTest(nota=nota):
+                # Um título por nota, para não esbarrar na unicidade (T13).
+                resposta = self.criar_album(titulo=f"Álbum {nota}", nota=nota)
+
+                self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+                self.assertEqual(resposta.json()["nota"], nota)
+
+    def test_nota_nula_ou_ausente_e_aceita(self):
+        """Sem nota, o álbum é criado como "quero ouvir"."""
+        for titulo, campos in [("Nula", {"nota": None}), ("Ausente", {})]:
+            with self.subTest(titulo=titulo):
+                resposta = self.criar_album(titulo=titulo, **campos)
+
+                self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+                self.assertIsNone(resposta.data["nota"])
+
+    def test_notas_invalidas_retornam_400(self):
+        """Nota quebrada, fora do intervalo ou que não é número responde 400."""
+        for nota in [0.5, 7.3, 7.5, "7.5", 10.5, 11, -1, "abc", "1" * 1001]:
+            with self.subTest(nota=nota):
+                resposta = self.criar_album(nota=nota)
+
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(resposta.data, self.ERRO)
+        self.assertFalse(Album.objects.exists())
+
+    def test_editar_para_nota_invalida_retorna_400(self):
+        """PATCH com nota quebrada responde 400 e mantém a nota anterior."""
+        album = Album.objects.create(titulo="2112", artista=self.rush, nota=7)
+        url_detalhe = reverse("album-detail", args=[album.pk])
+
+        resposta = self.client.patch(url_detalhe, {"nota": 7.5}, format="json")
+
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(resposta.data, self.ERRO)
+        album.refresh_from_db()
+        self.assertEqual(album.nota, 7)
+
+
 class TituloUnicoAlbumTests(APITestCase):
     """T13: título único por artista e ano de lançamento, sem diferenciar caixa."""
 

@@ -1,6 +1,6 @@
 # ADR 0007 – Nota devolvida como texto no JSON
 
-- **Status:** Aceito
+- **Status:** Substituído pela [ADR 0010](0010-nota-inteira.md)
 - **Data:** 2026-12-05
 - **Tarefas:** T10, T14, T15, T23 · **Requisitos:** RF07, RF08
 
