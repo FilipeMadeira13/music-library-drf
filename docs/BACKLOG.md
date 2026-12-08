@@ -40,7 +40,7 @@ Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.m
 | T11 | Concluída (PR #17) |
 | T12 | Concluída (PR #18) |
 | T13 | Concluída (PR #19) |
-| T14 | Concluída (branch `t14-validar-nota`) |
+| T14 | Concluída (PR #21) |
 | T15 | **Próxima** |
 | T16–T24 | A fazer |
 
