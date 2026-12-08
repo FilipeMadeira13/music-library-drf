@@ -43,8 +43,9 @@ Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.m
 | T14 | Concluída (PR #21) |
 | T15 | Concluída (PR #22) |
 | T16 | Concluída (PR #23) |
-| T17 | **Próxima** |
-| T18–T24 | A fazer |
+| T17 | Concluída (sem PR ainda) |
+| T18 | **Próxima** |
+| T19–T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -257,9 +258,9 @@ Tratar `ProtectedError` no `destroy` do `ArtistaViewSet`.
 
 Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 
-- [ ] `?artista=<id>` devolve só os álbuns desse artista.
-- [ ] Artista sem álbuns → lista vazia (200).
-- [ ] `?artista=` com id inexistente → 400.
+- [x] `?artista=<id>` devolve só os álbuns desse artista.
+- [x] Artista sem álbuns → lista vazia (200).
+- [x] `?artista=` com id inexistente → 400.
 
 ### T18 – Lista "quero ouvir" (`?sem_nota=`)
 **Requisitos:** RF12 · **Depende de:** T17

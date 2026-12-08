@@ -781,6 +781,50 @@ class AvaliadoEmAlbumTests(APITestCase):
         self.assertIsNone(self.com_nota.avaliado_em)
 
 
+class FiltroArtistaAlbumTests(APITestCase):
+    """T17: filtro ?artista=<id> na lista de álbuns."""
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.rush = Artista.objects.create(nome="Rush")
+        self.yes = Artista.objects.create(nome="Yes")
+        self.sem_albuns = Artista.objects.create(nome="Genesis")
+        Album.objects.create(titulo="2112", artista=self.rush)
+        Album.objects.create(titulo="Signals", artista=self.rush)
+        Album.objects.create(titulo="Fragile", artista=self.yes)
+
+    def test_filtra_pelo_artista(self):
+        """?artista=<id> devolve só os álbuns desse artista."""
+        resposta = self.client.get(self.url, {"artista": self.rush.pk})
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        titulos = [album["titulo"] for album in resposta.data["results"]]
+        self.assertEqual(titulos, ["2112", "Signals"])
+
+    def test_artista_sem_albuns_devolve_lista_vazia(self):
+        """Um artista que existe, mas não tem álbuns, responde 200 sem resultados."""
+        resposta = self.client.get(self.url, {"artista": self.sem_albuns.pk})
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(resposta.data["count"], 0)
+        self.assertEqual(resposta.data["results"], [])
+
+    def test_artista_invalido_retorna_400(self):
+        """Id inexistente ou que não é número responde 400 na chave artista."""
+        # Genesis foi o último artista criado, então o id seguinte não existe.
+        for artista in [self.sem_albuns.pk + 1, "abc"]:
+            with self.subTest(artista=artista):
+                resposta = self.client.get(self.url, {"artista": artista})
+
+                self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(set(resposta.data), {"artista"})
+
+
 class TituloUnicoAlbumTests(APITestCase):
     """T13: título único por artista e ano de lançamento, sem diferenciar caixa."""
 

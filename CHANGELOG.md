@@ -16,6 +16,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T17 – Filtrar por artista – 2026-12-08
+
+### Adicionado
+- T17: `AlbumFilter` (`biblioteca/filters.py`), ligado ao `AlbumViewSet`: `GET /api/albuns/?artista=<id>` devolve só os álbuns do artista; id inexistente → 400 na chave `artista`.
+- T17: testes `FiltroArtistaAlbumTests` em `test_api.py`.
+
 ## T16 – Recusar a remoção de artista com álbuns – 2026-12-08
 
 ### Adicionado
