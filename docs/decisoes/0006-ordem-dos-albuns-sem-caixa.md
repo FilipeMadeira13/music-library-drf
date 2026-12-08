@@ -1,8 +1,8 @@
 # ADR 0006 – Ordem dos álbuns sem diferenciar caixa
 
 - **Status:** Aceito
-- **Data:** 2026-12-05
-- **Tarefas:** T09 · **Requisitos:** RF04, RF06
+- **Data:** 2026-12-05 (revisada em 2026-12-08)
+- **Tarefas:** T09, T20 · **Requisitos:** RF04, RF06, RF14
 
 ## Contexto
 
@@ -16,6 +16,8 @@ Em 2026-12-05 ficou decidido seguir o mesmo caminho dos artistas.
 
 A ordem padrão dos álbuns é por `Lower("titulo")`, ignorando maiúsculas e minúsculas.
 
+**Revisão de 2026-12-08 (T20):** `?ordering=titulo` também ignora a caixa, e toda ordenação de álbuns termina com um desempate por `Lower("titulo")` e `pk`. Sem um desempate único, o banco não garante a ordem dos empatados, e um álbum poderia se repetir ou sumir entre páginas.
+
 ## Alternativas consideradas
 
 - **Manter `["titulo"]`**, como estava na T09: mais simples, mas títulos em minúscula vão para o fim da lista e a ordem fica diferente da dos artistas.
@@ -24,4 +26,5 @@ A ordem padrão dos álbuns é por `Lower("titulo")`, ignorando maiúsculas e mi
 
 - O BACKLOG (T09) cita `Lower("titulo")`; a migração `0003_album` já nasce com essa ordem.
 - O teste de ordem da lista de álbuns (T10, "ordenada por título") deve incluir um título em minúscula para distinguir as duas ordens, como em `test_lista_ordenada_por_nome`.
-- **Mesma limitação da ADR 0005:** com `?ordering=titulo` (T20), o `OrderingFilter` troca `Meta.ordering` por um `order_by("titulo")` simples e a caixa volta a contar.
+- `Meta.ordering = [Lower("titulo"), "pk"]` (migração `0006_alter_album_options`, que só muda as opções do `Meta`).
+- O `AlbumViewSet` usa o `AlbumOrderingFilter` (`biblioteca/filters.py`) no lugar do `OrderingFilter` global. A limitação da ADR 0005, antes aceita também aqui, passa a valer só para `?ordering=nome` nos artistas.

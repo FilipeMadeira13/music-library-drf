@@ -162,7 +162,7 @@ O DRF não valida sozinho uma constraint com `Lower()`, então é preciso escrev
 | `nota` | `PositiveSmallIntegerField(null=True, blank=True)` (era `DecimalField` até a T14, ADR 0010) |
 | `avaliado_em` | `DateTimeField(null=True, blank=True)` |
 
-`UniqueConstraint(Lower("titulo"), "artista")`, trocada na T13 por duas que consideram o ano (ADR 0008). `Meta.ordering = [Lower("titulo")]` (ADR 0006).
+`UniqueConstraint(Lower("titulo"), "artista")`, trocada na T13 por duas que consideram o ano (ADR 0008). `Meta.ordering = [Lower("titulo")]`, com desempate por `pk` desde a T20 (ADR 0006).
 
 - [x] A migração é criada e aplicada sem erro.
 - [x] Teste: dois álbuns "OK Computer" e "ok computer" do mesmo artista no ORM → `IntegrityError`.
@@ -285,7 +285,7 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 ### T20 – Ordenar (`?ordering=`)
 **Requisitos:** RF14 · **Depende de:** T10
 
-`ordering_fields = ["nota", "ano_lancamento", "titulo"]`.
+`ordering_fields = ["nota", "ano_lancamento", "titulo"]`. O `AlbumOrderingFilter` ignora a caixa do título e desempata por título e `pk` (ADR 0006).
 
 - [x] `nota`, `-nota`, `ano_lancamento`, `-ano_lancamento`, `titulo` e `-titulo` ordenam corretamente.
 - [x] Em `?ordering=-nota`, os álbuns sem nota aparecem no fim.

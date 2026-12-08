@@ -962,6 +962,48 @@ class OrdenacaoAlbumTests(APITestCase):
                     ["Hemispheres", "Moving Pictures", "Presto", "Signals"],
                 )
 
+    def test_titulo_ordena_sem_diferenciar_caixa(self):
+        """?ordering=titulo e -titulo ignoram a caixa, como a ordem padrão."""
+        # Com order_by("titulo"), "abacab" iria para o fim, depois de "Signals".
+        Album.objects.create(
+            titulo="abacab", artista=Artista.objects.create(nome="Genesis")
+        )
+        titulos = ["abacab", "Hemispheres", "Moving Pictures", "Presto", "Signals"]
+
+        self.assertEqual(self.listar("titulo", "titulo"), titulos)
+        self.assertEqual(self.listar("-titulo", "titulo"), titulos[::-1])
+
+    def test_empate_sai_por_titulo(self):
+        """Álbuns com a mesma nota e o mesmo ano saem por título, sem caixa."""
+        Album.objects.all().delete()
+        genesis = Artista.objects.create(nome="Genesis")
+        for titulo in ["Trespass", "abacab", "Duke"]:
+            Album.objects.create(
+                titulo=titulo, artista=genesis, ano_lancamento=1980, nota=8
+            )
+
+        for ordering in ["nota", "-nota", "ano_lancamento", "-ano_lancamento"]:
+            with self.subTest(ordering=ordering):
+                self.assertEqual(
+                    self.listar(ordering, "titulo"), ["abacab", "Duke", "Trespass"]
+                )
+
+    def test_titulos_iguais_saem_pelo_id(self):
+        """Com títulos iguais, a ordem é a do id, com ou sem ?ordering=."""
+        Album.objects.all().delete()
+        primeiro = Artista.objects.create(nome="ABBA")
+        segundo = Artista.objects.create(nome="Queen")
+        # O artista de id maior vem antes: assim, a ordem por id do álbum é
+        # diferente da ordem por artista, que o índice do banco poderia dar.
+        ids = [
+            Album.objects.create(titulo="Greatest Hits", artista=artista, nota=8).pk
+            for artista in [segundo, primeiro]
+        ]
+
+        for ordering in ["", "titulo", "-titulo", "-nota"]:
+            with self.subTest(ordering=ordering):
+                self.assertEqual(self.listar(ordering, "id"), ids)
+
 
 class TituloUnicoAlbumTests(APITestCase):
     """T13: título único por artista e ano de lançamento, sem diferenciar caixa."""

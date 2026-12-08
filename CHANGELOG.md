@@ -20,10 +20,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ### Adicionado
 - T20: `AlbumViewSet.ordering_fields`: `GET /api/albuns/?ordering=` aceita `nota`, `ano_lancamento` e `titulo`, com `-` na frente para a ordem decrescente. Em `-nota`, os álbuns sem nota ficam no fim.
+- T20: `AlbumOrderingFilter` (`biblioteca/filters.py`): `?ordering=titulo` ignora a caixa, e os empates saem por título e `pk`, para a paginação não repetir nem pular álbuns (ADR 0006).
 - T20: testes `OrdenacaoAlbumTests` em `test_api.py`.
 
 ### Alterado
 - T20: `?ordering=` com outro campo (ex.: `genero`) passa a ser ignorado, e vale a ordem por título. Antes, o DRF aceitava qualquer campo do serializer.
+- T20: a ordem padrão dos álbuns desempata títulos iguais por `pk` (migração `0006_alter_album_options`).
 
 ## T19 – Filtrar por gênero – 2026-12-08
 
