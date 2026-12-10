@@ -317,10 +317,10 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 ### T23 – README
 **Requisitos:** RNF03, RNF07 · **Depende de:** T04
 
-- [ ] Explica como criar o virtualenv e instalar as dependências.
-- [ ] Explica como definir `DJANGO_SECRET_KEY`.
-- [ ] Explica `migrate`, `createsuperuser` e `runserver`.
-- [ ] Mostra como obter o token e usá-lo, com exemplos `curl` para criar um artista, criar um álbum, dar nota e usar os filtros.
+- [x] Explica como criar o virtualenv e instalar as dependências.
+- [x] Explica como definir `DJANGO_SECRET_KEY`.
+- [x] Explica `migrate`, `createsuperuser` e `runserver`.
+- [x] Mostra como obter o token e usá-lo, com exemplos `curl` para criar um artista, criar um álbum, dar nota e usar os filtros.
 
 ### T24 – Roteiro de aceite e cobertura dos testes
 **Requisitos:** RNF06, "Como sei que funciona" · **Depende de:** todas
