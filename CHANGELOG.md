@@ -17,6 +17,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T21 – Combinar filtros e ordenação – 2026-12-09
+
+### Adicionado
+- T21: testes `FiltrosCombinadosAlbumTests` em `test_api.py`: `?sem_nota=`, `?genero=`, `?artista=` e `?ordering=` funcionam juntos, o `count` da paginação conta só os álbuns filtrados e o link `next` mantém filtros e ordenação. Não foi preciso mudar código: o `AlbumFilter` e o `AlbumOrderingFilter` já atuam em sequência sobre o mesmo queryset.
+
 ## T20 – Ordenar – 2026-12-08
 
 ### Adicionado

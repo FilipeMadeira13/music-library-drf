@@ -294,9 +294,9 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 ### T21 – Combinar filtros e ordenação
 **Requisitos:** RF11 a RF14 · **Depende de:** T17, T18, T19, T20
 
-- [ ] `?sem_nota=false&genero=rock&ordering=-nota` devolve só os álbuns de rock com nota, da maior para a menor.
-- [ ] `?artista=<id>&sem_nota=true` devolve só os álbuns sem nota desse artista.
-- [ ] Os filtros funcionam junto com a paginação (`count` reflete o filtro).
+- [x] `?sem_nota=false&genero=rock&ordering=-nota` devolve só os álbuns de rock com nota, da maior para a menor.
+- [x] `?artista=<id>&sem_nota=true` devolve só os álbuns sem nota desse artista.
+- [x] Os filtros funcionam junto com a paginação (`count` reflete o filtro).
 
 ### T22 – Álbuns de um artista (`GET /api/artistas/<id>/albuns/`)
 **Requisitos:** RF15 · **Depende de:** T06, T10
