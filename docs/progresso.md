@@ -12,7 +12,18 @@ Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill
 - **T15 – Preencher `avaliado_em`** concluída (PR #22, merge `f80c262`).
   - `a3b7a88` T15: preenche avaliado_em quando a nota muda — `AlbumSerializer.create` e `update`; `AvaliadoEmAlbumTests`.
   - `2a6886b` T15: status no BACKLOG aponta o PR #22.
-- Fechamento da sessão: este diário (sem commit).
+- **T16 – Recusar a remoção de artista com álbuns** concluída (PR #23, merge `cb17796`).
+  - `50f24ce` T16: recusa a remoção de artista com álbuns — `ArtistaViewSet.destroy` responde 409; `ProtecaoArtistaTests`.
+  - `ee1d0ec` Formata models.py com o Black.
+  - `a96f7bb` progresso com T14 e T15; status da T16 aponta o PR #23.
+- **T17 – Filtrar por artista** concluída (PR #24, merge `2f05df3`): `56e6134` `AlbumFilter` com `?artista=<id>`; `a01707a` status.
+- **T18 – Lista "quero ouvir"** concluída (PR #25, merge `991079c`): `e6db15e` `?sem_nota=true` ou `false`; `a605e1b` status.
+- **T19 – Filtrar por gênero** concluída (PR #26, merge `fcb9ed2`): `b960621` `?genero=` com `iexact`; `100bc19` status.
+- **T20 – Ordenar** concluída (PRs #27, merge `abf017d`, e #28, merge `16c9e17`).
+  - `fb6c1a4` T20: ordena álbuns por nota, ano e título — `ordering_fields`; `OrdenacaoAlbumTests`.
+  - `86c0d0e` T20: status no BACKLOG aponta o PR #27.
+  - `05da7de` T20: desempata a ordenação dos álbuns e ignora a caixa do título — correções do `/code-review`: `AlbumOrderingFilter`, `pk` no `Meta.ordering`, migração `0006_alter_album_options` e ADR 0006 revisada.
+- Fechamento da sessão: este diário e o BACKLOG (sem commit).
 
 ### Anteriores
 - **2026-12-07** – `bbdcf19` docstrings nos testes e progresso (PR #16, merge `77a4b03`). T11: `bb33249` testes dos campos obrigatórios e `384573c` status (PR #17, merge `2a33118`). T12: `0f95a97` valida o ano de lançamento e `38f4068` status (PR #18, merge `6a79865`). T13: `a45e4d8` título único por artista e ano e `3a71139` status (PR #19, merge `11290ed`); ADR 0008. `33e46c2` progresso e ADR 0009 e `bfa97b8` progresso aponta o PR (PR #20, merge `e4b8130`).
@@ -25,18 +36,17 @@ Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill
 - **2026-11-26** – T01: `d768eac` first commit; `128e7df` `SECRET_KEY` no `.env` e README. T02: `864ae6a` lê `DJANGO_SECRET_KEY` do ambiente (PR #1, merge `7e9b12f`).
 
 ### Onde paramos
-- PRs #21 e #22 mergeados; `origin/main` em `f80c262`. A `main` local ainda está em `b921a02` (falta `git pull`), e a branch atual é a `t15-avaliado-em`, já mergeada.
-- `python manage.py test`: 72 testes, OK (rodado no fechamento). Migrações aplicadas até a `0005` no banco local, nenhuma pendente.
-- E0 a E3 concluídas; a próxima é a E4 (proteção do artista).
-- Conhecido e deixado para a próxima tarefa: o `DELETE` de um artista com álbuns ainda não trata o `ProtectedError` (T16).
+- PRs até o #28 mergeados; `origin/main` em `16c9e17`. A `main` local ainda está em `b921a02` (falta `git pull`), e a branch atual é a `t20-ordenacao`, já mergeada.
+- `python manage.py test`: 90 testes, OK (rodado no fechamento). Migrações aplicadas até a `0006` no banco local, nenhuma pendente.
+- E0 a E4 concluídas; na E5 (consulta), faltam a T21 e a T22.
 - `avaliado_em` só é preenchido pela API: mudar a nota direto no ORM não atualiza o campo.
-- `biblioteca/models.py` continua fora do estilo do Black (linha 24, o `ForeignKey`, com 89 caracteres); pela ADR 0004 basta salvá-lo no VS Code.
+- `?ordering=nome` nos artistas ainda diferencia a caixa (limitação aceita na ADR 0005).
 
 ### Próximos passos
 1. Atualizar a `main` local e commitar este fechamento.
-2. **T16 – Recusar a remoção de artista com álbuns**: branch `t16-protege-artista`; CA: `DELETE` de artista com álbuns → 409 com `{"detail": "Artista possui álbuns e não pode ser apagado."}`; artista e álbuns continuam no banco; depois de apagar os álbuns, o `DELETE` → 204. Tratar `ProtectedError` no `destroy` do `ArtistaViewSet`.
-3. Depois: E5 (consulta), começando pela T17 (`AlbumFilter` com `?artista=<id>`; id inexistente → 400).
-4. Opcional: apagar as branches locais já mergeadas (`t14-validar-nota` e `t15-avaliado-em`).
+2. **T21 – Combinar filtros e ordenação**: branch `t21-combina-filtros`; CA: `?sem_nota=false&genero=rock&ordering=-nota` devolve só os álbuns de rock com nota, da maior para a menor; `?artista=<id>&sem_nota=true` devolve só os álbuns sem nota desse artista; o `count` da paginação reflete o filtro. Deve precisar só de testes.
+3. Depois: T22 (`GET /api/artistas/<id>/albuns/`), que fecha a E5.
+4. Opcional: apagar as branches locais já mergeadas (`t14-validar-nota` a `t20-ordenacao`).
 
 ### Dúvidas em aberto
 - **Testes da T03:** aprovado escrever um teste de configuração; ainda não foi escrito.
