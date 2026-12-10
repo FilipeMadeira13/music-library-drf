@@ -12,7 +12,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | Apagar artista com álbuns | Responde **409 Conflict**. |
 | Token | Obtido com `POST /api/token/` (`obtain_auth_token`). |
 | Paginação | `PageNumberPagination` com `page_size = 20`. |
-| Ordem padrão | Artistas por `nome` e álbuns por `titulo`, sem diferenciar maiúsculas (ADRs 0005 e 0006). |
+| Ordem padrão | Artistas por `nome` e álbuns por `titulo`, sem diferenciar maiúsculas (ADRs 0005 e 0006). Nos álbuns, os empates saem por título e `pk`, também com `?ordering=`. |
 | `?genero=` | Igual, ignorando maiúsculas (`iexact`). |
 | Idioma | URLs, campos e parâmetros em português, sem acento. `LANGUAGE_CODE = "pt-br"`: as mensagens padrão do Django/DRF saem em português. |
 | Fuso horário | `TIME_ZONE = "America/Fortaleza"` com `USE_TZ = True`. Datas são gravadas em UTC; o "ano atual" é o ano local (`timezone.localdate().year`). |
@@ -46,7 +46,7 @@ Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.m
 | T17 | Concluída (PR #24) |
 | T18 | Concluída (PR #25) |
 | T19 | Concluída (PR #26) |
-| T20 | Concluída (PR #27) |
+| T20 | Concluída (PRs #27 e #28) |
 | T21 | **Próxima** |
 | T22–T24 | A fazer |
 

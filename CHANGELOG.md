@@ -10,6 +10,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - ADR 0007: `nota` sai como texto no JSON (`"7.5"`), padrão do DRF mantido.
 
 ### Alterado
+- Rotas: `biblioteca/urls.py` passa `basename` explícito no `router.register` (`"artista"` e `"album"`). Os nomes das rotas (`artista-list`, `album-detail`) não mudam. CLAUDE.md registra o padrão.
 - Docs: README ("Estado atual" e "Endpoints disponíveis") cita o CRUD de `/api/albuns/`; "Status" do BACKLOG com a T10 concluída (PR #15) e a T11 como próxima.
 - Docs: progresso.md com a sessão de 2026-12-03; "Status" do BACKLOG com a T06 concluída (PR #8) e a T07 como próxima.
 - Testes: `biblioteca/tests.py` vira o pacote `biblioteca/tests/`, com um arquivo por assunto: `test_models.py` (`ArtistaModelTests`), `test_login.py` (`LoginTests`), `test_api.py` (`ArtistaApiTests`) e `test_paginacao.py` (`PaginacaoArtistaTests`). Os 19 testes não mudaram.

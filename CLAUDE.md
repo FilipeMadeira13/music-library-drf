@@ -51,6 +51,7 @@ python manage.py test biblioteca.tests.test_api.ArtistaApiTests   # uma classe s
 - `setup/` – projeto Django (`settings.py`, `urls.py`).
 - `biblioteca/` – o único app: models, serializers, views, filtros e testes.
 - Rotas da API sob `/api/` via `DefaultRouter` em `biblioteca/urls.py` (incluído em `setup/urls.py`). Token em `POST /api/token/` (`obtain_auth_token`).
+- Todo `router.register` passa `basename` explícito, no singular e minúsculo, sem acento (`basename="artista"`, `basename="album"`). Os nomes das rotas saem dele (`artista-list`, `album-detail`) e os testes usam esses nomes com `reverse()`.
 
 ## Convenções
 
