@@ -49,8 +49,8 @@ Atualizado em 2026-12-10. Detalhes de cada sessão em [progresso.md](progresso.m
 | T20 | Concluída (PRs #27 e #28) |
 | T21 | Concluída (PR #30) |
 | T22 | Concluída (PR #31) |
-| T23 | **Próxima** |
-| T24 | A fazer |
+| T23 | Concluída (PR #33) |
+| T24 | **Próxima** |
 
 ## Definição de pronto (vale para todas as tarefas)
 
