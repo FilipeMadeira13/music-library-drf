@@ -303,10 +303,10 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 
 `@action(detail=True)` no `ArtistaViewSet`, usando o `AlbumSerializer`.
 
-- [ ] Devolve só os álbuns do artista, paginados e ordenados por título.
-- [ ] Artista sem álbuns → 200 com lista vazia.
-- [ ] Artista inexistente → 404.
-- [ ] Sem token → 401.
+- [x] Devolve só os álbuns do artista, paginados e ordenados por título.
+- [x] Artista sem álbuns → 200 com lista vazia.
+- [x] Artista inexistente → 404.
+- [x] Sem token → 401.
 
 ---
 

@@ -1193,3 +1193,72 @@ class TituloUnicoAlbumTests(APITestCase):
         self.assertEqual(self.album.titulo, "Peter Gabriel")
         self.assertEqual(self.album.artista, self.peter)
         self.assertEqual(self.album.ano_lancamento, 1977)
+
+
+class AlbunsDoArtistaTests(APITestCase):
+    """Testa GET /api/artistas/<id>/albuns/."""
+
+    def setUp(self) -> None:
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.rush = Artista.objects.create(nome="Rush")
+        self.outro = Artista.objects.create(nome="Yes")
+        Album.objects.create(titulo="Moving Pictures", artista=self.rush)
+        Album.objects.create(titulo="2112", artista=self.rush)
+        Album.objects.create(titulo="hemispheres", artista=self.rush)
+        Album.objects.create(titulo="Fragile", artista=self.outro)
+        self.url = reverse("artista-albuns", args=[self.rush.pk])
+
+    def test_devolve_so_os_albuns_do_artista_ordenados_por_titulo(self):
+        """A lista tem só os álbuns do artista, por título sem diferenciar caixa."""
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(resposta.data["count"], 3)
+        titulos = [album["titulo"] for album in resposta.data["results"]]
+        self.assertEqual(titulos, ["2112", "hemispheres", "Moving Pictures"])
+        artistas = {album["artista"] for album in resposta.data["results"]}
+        self.assertEqual(artistas, {self.rush.pk})
+
+    def test_lista_e_paginada(self):
+        """Com mais de 20 álbuns, a resposta traz 20 e o link da próxima página."""
+        for numero in range(18):
+            Album.objects.create(titulo=f"Ao vivo {numero:02}", artista=self.rush)
+
+        primeira = self.client.get(self.url)
+        segunda = self.client.get(primeira.data["next"])
+
+        self.assertEqual(primeira.data["count"], 21)
+        self.assertEqual(len(primeira.data["results"]), 20)
+        self.assertIsNone(primeira.data["previous"])
+        self.assertEqual(len(segunda.data["results"]), 1)
+        self.assertIsNone(segunda.data["next"])
+
+    def test_artista_sem_albuns_retorna_lista_vazia(self):
+        """Artista sem álbuns → 200 com a lista vazia."""
+        sem_albuns = Artista.objects.create(nome="Camel")
+
+        resposta = self.client.get(reverse("artista-albuns", args=[sem_albuns.pk]))
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(resposta.data["count"], 0)
+        self.assertEqual(resposta.data["results"], [])
+
+    def test_artista_inexistente_retorna_404(self):
+        """Id de artista que não existe → 404."""
+        inexistente = self.outro.pk + 1
+
+        resposta = self.client.get(reverse("artista-albuns", args=[inexistente]))
+
+        self.assertEqual(resposta.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_sem_token_retorna_401(self):
+        """Sem o header Authorization → 401."""
+        self.client.credentials()
+
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, status.HTTP_401_UNAUTHORIZED)

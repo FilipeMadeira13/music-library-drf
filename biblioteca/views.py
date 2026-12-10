@@ -1,6 +1,7 @@
 from django.db.models import ProtectedError
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -23,6 +24,17 @@ class ArtistaViewSet(viewsets.ModelViewSet):
                 {"detail": "Artista possui álbuns e não pode ser apagado."},
                 status=status.HTTP_409_CONFLICT,
             )
+
+    @action(detail=True)
+    def albuns(self, request: Request, pk: str | None = None) -> Response:
+        # get_object responde 404 para um id inexistente e passa pelas permissões.
+        artista = self.get_object()
+        # O Meta.ordering do Album já ordena por título, sem caixa (ADR 0006).
+        albuns = artista.albuns.all()
+        # Mesma paginação global das listas; o serializer é o dos álbuns.
+        pagina = self.paginate_queryset(albuns)
+        serializer = AlbumSerializer(pagina, many=True)
+        return self.get_paginated_response(serializer.data)
 
 
 class AlbumViewSet(viewsets.ModelViewSet):
