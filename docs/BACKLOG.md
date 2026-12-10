@@ -21,6 +21,9 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | Campo de ordenação do ano | `ano_lancamento`. |
 | `?artista=<id>` inexistente | Responde 400. |
 | Tamanho dos textos | `max_length`: `Artista.nome` = 200, `Album.titulo` = 200, `Album.genero` = 100. Acima disso, a API responde 400 no campo. |
+| Login no navegador | `SessionAuthentication` como 2ª classe global, depois do Token. Sem credencial, a resposta continua 401 (o `WWW-Authenticate` vem da 1ª classe). Login em `/api-auth/`. |
+| Documentação OpenAPI | `drf-spectacular`: schema em `/api/schema/`, Swagger UI em `/api/docs/`. As duas rotas exigem autenticação. Os arquivos do Swagger UI vêm do CDN padrão. |
+| Regras no admin | O admin aplica as mesmas regras da API: nota, ano, unicidade e `avaliado_em`. |
 
 ## Status
 
@@ -50,7 +53,9 @@ Atualizado em 2026-12-10. Detalhes de cada sessão em [progresso.md](progresso.m
 | T21 | Concluída (PR #30) |
 | T22 | Concluída (PR #31) |
 | T23 | Concluída (PR #33) |
-| T24 | **Próxima** |
+| T25 | **Próxima** |
+| T26 a T31 | Pendentes |
+| T24 | Pendente (depois da T31) |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -323,15 +328,94 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 - [x] Mostra como obter o token e usá-lo, com exemplos `curl` para criar um artista, criar um álbum, dar nota e usar os filtros.
 
 ### T24 – Roteiro de aceite e cobertura dos testes
-**Requisitos:** RNF06, "Como sei que funciona" · **Depende de:** todas
+**Requisitos:** RNF06, "Como sei que funciona" · **Depende de:** todas, inclusive a E7 (T25 a T31)
 
-- [ ] Roteiro manual executado com sucesso:
+- [ ] Roteiro manual executado com sucesso (com `curl` ou pelo Swagger):
   - Cadastrar um artista e alguns álbuns dele usando um token.
   - Dar nota a um álbum; as notas 7.5, 11 e -1 são recusadas.
   - Ver a lista "quero ouvir" (`?sem_nota=true`) e os álbuns por nota (`?ordering=-nota`).
   - Ver todos os álbuns de um artista (`/api/artistas/<id>/albuns/`).
-- [ ] Existe pelo menos um teste para cada regra de negócio: nota (T14), unicidade (T07, T13), data de avaliação (T15) e proteção do artista (T16).
+- [ ] Existe pelo menos um teste para cada regra de negócio: nota (T14), unicidade (T07, T13), data de avaliação (T15), proteção do artista (T16) e regras no admin (T26, T27).
 - [ ] `python manage.py test` passa.
+
+---
+
+## E7 – Interfaces de teste (admin, API navegável e Swagger)
+
+Fazer antes da T24: assim o roteiro de aceite também pode ser executado pelo navegador.
+
+### T25 – Registrar `Artista` e `Album` no admin
+**Requisitos:** RNF09 · **Depende de:** T05, T09
+
+`ArtistaAdmin` com `list_display` e `search_fields`. `AlbumAdmin` com `list_display` (título, artista, ano, gênero, nota e `avaliado_em`), `list_filter`, `search_fields` por título e `artista__nome` e `readonly_fields = ["avaliado_em"]`.
+
+- [ ] Com um superusuário logado, a lista e a tela de adição dos dois models → 200.
+- [ ] `avaliado_em` aparece só para leitura.
+- [ ] Nome de artista duplicado, com outra caixa → erro no formulário com "Já existe um artista com esse nome.".
+- [ ] Apagar pelo admin um artista que tem álbuns é bloqueado (`PROTECT`), e o artista e os álbuns continuam no banco.
+- [ ] Os testes usam `TestCase` e `client.force_login`.
+
+### T26 – Validadores reutilizáveis de nota e ano
+**Requisitos:** RF05, RF07, RNF05 · **Depende de:** T12, T14, T25
+
+Hoje as regras da nota e do ano só existem no serializer, e pelo admin daria para salvar nota 11. Criar `biblioteca/validators.py` e ligar os validadores aos campos do model; a migração não muda o banco. O serializer passa a usar os mesmos validadores, com as mesmas mensagens.
+
+- [ ] `full_clean()` com nota `11` ou `-1` → `ValidationError` na chave `nota`.
+- [ ] `full_clean()` com ano `1899` ou o ano atual + 1 → `ValidationError` na chave `ano_lancamento`.
+- [ ] O ano atual é calculado na hora, com `timezone.localdate().year`.
+- [ ] Os testes da API da T12 e da T14 passam sem mudança.
+- [ ] Nota `11` no formulário do admin → erro no campo `nota`.
+
+### T27 – Preencher `avaliado_em` pelo admin
+**Requisitos:** RF09 · **Depende de:** T15, T25
+
+A regra da T15 vira uma função usada pelo serializer e pelo `AlbumAdmin.save_model`. Os testes fixam a hora com `mock.patch("django.utils.timezone.now")`.
+
+- [ ] Criar com nota pelo admin → `avaliado_em` recebe a hora atual.
+- [ ] Mudar a nota → `avaliado_em` recebe a hora nova.
+- [ ] Salvar sem mudar a nota → `avaliado_em` não muda.
+- [ ] Remover a nota → `avaliado_em` volta a `null`.
+- [ ] Os testes da T15 continuam passando.
+
+### T28 – API navegável com login por sessão
+**Requisitos:** RNF04, RNF09 · **Depende de:** T03, T08
+
+Adicionar `SessionAuthentication` em `REST_FRAMEWORK`, depois da `TokenAuthentication`, e `path("api-auth/", include("rest_framework.urls"))` em `setup/urls.py`.
+
+- [ ] Sem credencial → 401 nos endpoints existentes; os testes da T08 continuam passando.
+- [ ] `GET /api-auth/login/` → 200.
+- [ ] Logado por sessão, `GET /api/albuns/` com `Accept: text/html` → 200 em HTML.
+- [ ] Com `APIClient(enforce_csrf_checks=True)`, um `POST` por sessão sem CSRF → 403; com token, o CSRF não é exigido.
+- [ ] A ADR 0011 registra a mudança na autenticação.
+
+### T29 – Schema OpenAPI com drf-spectacular
+**Requisitos:** RNF09 · **Depende de:** T22
+
+Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTALLED_APPS`, e `DEFAULT_SCHEMA_CLASS` em `REST_FRAMEWORK`. Em `SPECTACULAR_SETTINGS`: título, versão e `SERVE_PERMISSIONS` exigindo autenticação. O schema fica em `/api/schema/`.
+
+- [ ] `python manage.py spectacular --validate --file <arquivo temporário>` termina sem erros nem avisos.
+- [ ] Sem credencial → 401.
+- [ ] Com token → 200, com os paths de artistas, álbuns, `/api/artistas/{id}/albuns/` e `/api/token/`.
+- [ ] A lista de álbuns documenta os parâmetros `artista`, `sem_nota` (`true`/`false`), `genero` e `ordering`.
+- [ ] `/api/artistas/{id}/albuns/` aparece como lista paginada de álbuns, não de artistas.
+- [ ] `avaliado_em` aparece como `readOnly`.
+
+### T30 – Swagger UI
+**Requisitos:** RNF09 · **Depende de:** T28, T29
+
+`SpectacularSwaggerView` em `/api/docs/`.
+
+- [ ] Logado por sessão → 200 em HTML.
+- [ ] Sem credencial → 401.
+- [ ] O schema declara os esquemas de segurança `tokenAuth` e `cookieAuth`.
+- [ ] Conferido à mão: em "Authorize", com `Token <chave>`, o "Try it out" de `GET /api/albuns/?sem_nota=true` responde 200.
+
+### T31 – Documentar as interfaces de teste
+**Requisitos:** RNF03, RNF09 · **Depende de:** T25 a T30
+
+- [ ] O README tem uma seção "Testando pelo navegador": como entrar no admin, na API navegável (`/api-auth/login/`) e no Swagger (`/api/docs/`).
+- [ ] O CLAUDE.md lista as classes de autenticação globais, o `drf-spectacular` e as rotas novas.
+- [ ] O CHANGELOG registra a E7.
 
 ---
 
@@ -344,7 +428,8 @@ E2: T09 → T10 → T11 → T12 → T13
 E3: T14 → T15
 E4: T16
 E5: T17 → T18 → T19 → T20 → T21 → T22
-E6: T23 → T24
+E6: T23 → (E7) → T24
+E7: T25 → T26 → T27 → T28 → T29 → T30 → T31
 ```
 
 ## Matriz de rastreabilidade
@@ -355,11 +440,11 @@ E6: T23 → T24
 | RF02 | T05, T07 |
 | RF03 | T09, T16 |
 | RF04 | T09, T10 |
-| RF05 | T09, T11, T12 |
+| RF05 | T09, T11, T12, T26 |
 | RF06 | T09, T13 |
-| RF07 | T14 |
+| RF07 | T14, T26 |
 | RF08 | T14 |
-| RF09 | T15 |
+| RF09 | T15, T27 |
 | RF10 | T15 |
 | RF11 | T17, T21 |
 | RF12 | T18, T21 |
@@ -368,9 +453,10 @@ E6: T23 → T24
 | RF15 | T22 |
 | RNF01 | T01 |
 | RNF02 | T01 |
-| RNF03 | T01, T23 |
-| RNF04 | T03, T04, T08, T10, T22 |
-| RNF05 | T07, T11, T12, T13, T14 |
+| RNF03 | T01, T23, T31 |
+| RNF04 | T03, T04, T08, T10, T22, T28 |
+| RNF05 | T07, T11, T12, T13, T14, T26 |
 | RNF06 | T24 (e os testes de cada tarefa) |
 | RNF07 | T02, T23 |
 | RNF08 | T03, T12 |
+| RNF09 | T25, T28, T29, T30, T31 |
