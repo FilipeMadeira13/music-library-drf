@@ -1005,6 +1005,83 @@ class OrdenacaoAlbumTests(APITestCase):
                 self.assertEqual(self.listar(ordering, "id"), ids)
 
 
+class FiltrosCombinadosAlbumTests(APITestCase):
+    """T21: filtros e ordenação juntos na lista de álbuns, com paginação."""
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.rush = Artista.objects.create(nome="Rush")
+        self.yes = Artista.objects.create(nome="Yes")
+        # Cada álbum fica de fora de pelo menos um filtro, menos os esperados.
+        for titulo, artista, genero, nota in [
+            ("2112", self.rush, "Rock", 9),
+            ("Presto", self.rush, "rock", 6),
+            ("Signals", self.rush, "Rock", None),
+            ("Vapor Trails", self.rush, "Rock", None),
+            ("Hold Your Fire", self.rush, "Pop", 10),
+            ("Fragile", self.yes, "ROCK", 8),
+            ("Drama", self.yes, "Rock", None),
+            ("90125", self.yes, "Pop", None),
+        ]:
+            Album.objects.create(
+                titulo=titulo, artista=artista, genero=genero, nota=nota
+            )
+
+    def listar(self, parametros: dict) -> dict:
+        """Lista os álbuns com os parâmetros dados e devolve o corpo da resposta."""
+        resposta = self.client.get(self.url, parametros)
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        return resposta.data
+
+    def test_rock_com_nota_da_maior_para_a_menor(self):
+        """?sem_nota=false&genero=rock&ordering=-nota: só rock com nota, maior antes."""
+        dados = self.listar(
+            {"sem_nota": "false", "genero": "rock", "ordering": "-nota"}
+        )
+
+        notas = [(album["titulo"], album["nota"]) for album in dados["results"]]
+        self.assertEqual(notas, [("2112", 9), ("Fragile", 8), ("Presto", 6)])
+        self.assertEqual(dados["count"], 3)
+
+    def test_sem_nota_de_um_artista(self):
+        """?artista=<id>&sem_nota=true: só os álbuns sem nota desse artista."""
+        dados = self.listar({"artista": self.rush.pk, "sem_nota": "true"})
+
+        titulos = [album["titulo"] for album in dados["results"]]
+        self.assertEqual(titulos, ["Signals", "Vapor Trails"])
+        self.assertEqual(dados["count"], 2)
+
+    def test_paginacao_conta_so_os_filtrados(self):
+        """count reflete o filtro, e o link next mantém filtros e ordenação."""
+        # 25 álbuns a mais que passam no filtro: 28 no total, mais de uma página.
+        for numero in range(1, 26):
+            Album.objects.create(
+                titulo=f"Ao vivo {numero:02d}",
+                artista=self.yes,
+                genero="Rock",
+                nota=numero % 11,
+            )
+        parametros = {"sem_nota": "false", "genero": "rock", "ordering": "-nota"}
+
+        primeira = self.listar(parametros)
+        segunda = self.client.get(primeira["next"]).data
+
+        self.assertEqual(primeira["count"], 28)
+        self.assertEqual(len(primeira["results"]), 20)
+        self.assertEqual(len(segunda["results"]), 8)
+        self.assertIsNone(segunda["next"])
+        # As duas páginas juntas seguem a ordem pedida, sem repetir álbuns.
+        albuns = primeira["results"] + segunda["results"]
+        notas = [album["nota"] for album in albuns]
+        self.assertEqual(notas, sorted(notas, reverse=True))
+        self.assertEqual(len({album["id"] for album in albuns}), 28)
+
+
 class TituloUnicoAlbumTests(APITestCase):
     """T13: título único por artista e ano de lançamento, sem diferenciar caixa."""
 
