@@ -46,17 +46,18 @@ Só eu (usuário único).
 - RNF01: Python + Django + Django REST Framework.
 - RNF02: Banco SQLite.
 - RNF03: Roda só localmente (`python manage.py runserver`).
-- RNF04: Todos os endpoints exigem autenticação por token (`TokenAuthentication`). Request sem token recebe 401.
+- RNF04: Todos os endpoints exigem autenticação por token (`TokenAuthentication`). Request sem token recebe 401. No navegador, a sessão (login do Django) também autentica.
 - RNF05: Erros de validação respondem 400 com uma mensagem clara do campo inválido.
 - RNF06: As regras de negócio (nota, unicidade, data de avaliação, proteção do artista) têm testes automatizados (`python manage.py test`).
 - RNF07: Segredos (`SECRET_KEY`) lidos de variável de ambiente, nunca no código.
 - RNF08: Fuso horário `America/Fortaleza` e idioma `pt-br` (mensagens padrão do Django/DRF em português). O "ano atual" é o ano no fuso local.
+- RNF09: Dá para testar a API pelo navegador: admin do Django, API navegável do DRF e Swagger (OpenAPI).
 
 ## Fora do escopo
 - Recomendações e integração com APIs externas (Last.fm, Spotify).
 - Faixas/músicas individuais e playlists.
 - Vários usuários, rede social.
-- Frontend ou templates HTML.
+- Frontend ou templates HTML (o admin, a API navegável e o Swagger não contam).
 - Deploy online.
 - Histórico de notas.
 
