@@ -17,6 +17,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T23 – README – 2026-12-10
+
+### Alterado
+- T23: a seção "Como usar" do README passa a ser um passo a passo com `curl`: obter o token, criar artista e álbuns, dar nota (e a resposta 400 de uma nota inválida), filtros, ordenação, filtros combinados, `/api/artistas/<id>/albuns/` e paginação. Os exemplos e as respostas mostradas foram conferidos contra o `manage.py testserver`.
+- T23: `createsuperuser` deixa de aparecer como opcional, já que é ele que cria o usuário do token; "Estado atual" e "Endpoints disponíveis" citam `/api/artistas/<id>/albuns/`.
+
 ## T22 – Álbuns de um artista – 2026-12-10
 
 ### Adicionado
