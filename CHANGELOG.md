@@ -17,6 +17,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T22 – Álbuns de um artista – 2026-12-10
+
+### Adicionado
+- T22: `GET /api/artistas/<id>/albuns/`, uma `@action(detail=True)` no `ArtistaViewSet` (rota `artista-albuns`) que devolve os álbuns do artista com o `AlbumSerializer`, na paginação global e na ordem padrão por título. Artista inexistente → 404; sem token → 401.
+- T22: testes `AlbunsDoArtistaTests` em `test_api.py`.
+
 ## T21 – Combinar filtros e ordenação – 2026-12-09
 
 ### Adicionado
