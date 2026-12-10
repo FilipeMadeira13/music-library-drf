@@ -24,7 +24,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-09. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -47,8 +47,9 @@ Atualizado em 2026-12-08. Detalhes de cada sessão em [progresso.md](progresso.m
 | T18 | Concluída (PR #25) |
 | T19 | Concluída (PR #26) |
 | T20 | Concluída (PRs #27 e #28) |
-| T21 | **Próxima** |
-| T22–T24 | A fazer |
+| T21 | Concluída (PR #30) |
+| T22 | **Próxima** |
+| T23, T24 | A fazer |
 
 ## Definição de pronto (vale para todas as tarefas)
 
