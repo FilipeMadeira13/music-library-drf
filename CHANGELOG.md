@@ -5,17 +5,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não lançado]
 
+Mudanças fora de uma tarefa do backlog.
+
 ### Adicionado
-- ADR 0009: a caixa só é ignorada em letras sem acento (limite do SQLite, aceito).
-- ADR 0007: `nota` sai como texto no JSON (`"7.5"`), padrão do DRF mantido.
+- Docs: épico E7 no BACKLOG (T25 a T31: admin, API navegável com login por sessão, schema OpenAPI e Swagger UI), o requisito RNF09 e as decisões "Login no navegador", "Documentação OpenAPI" e "Regras no admin". A T24 passa a vir depois da E7 (PR #34).
 
 ### Alterado
-- Rotas: `biblioteca/urls.py` passa `basename` explícito no `router.register` (`"artista"` e `"album"`). Os nomes das rotas (`artista-list`, `album-detail`) não mudam. CLAUDE.md registra o padrão.
-- Docs: README ("Estado atual" e "Endpoints disponíveis") cita o CRUD de `/api/albuns/`; "Status" do BACKLOG com a T10 concluída (PR #15) e a T11 como próxima.
-- Docs: progresso.md com a sessão de 2026-12-03; "Status" do BACKLOG com a T06 concluída (PR #8) e a T07 como próxima.
-- Testes: `biblioteca/tests.py` vira o pacote `biblioteca/tests/`, com um arquivo por assunto: `test_models.py` (`ArtistaModelTests`), `test_login.py` (`LoginTests`), `test_api.py` (`ArtistaApiTests`) e `test_paginacao.py` (`PaginacaoArtistaTests`). Os 19 testes não mudaram.
-- CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
-- README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
+- Rotas: `biblioteca/urls.py` passa `basename` explícito no `router.register` (`"artista"` e `"album"`). Os nomes das rotas (`artista-list`, `album-detail`) não mudam. CLAUDE.md registra o padrão (PR #29).
+- Docs: progresso.md ganha a sessão de 2026-12-10 (T22, T23 e E7). Este CHANGELOG move para os blocos das tarefas as entradas que tinham ficado em "Não lançado" (ADRs 0007 e 0009, pacote de testes, docs da T06 e da T10).
 
 ## T23 – README – 2026-12-10
 
@@ -95,6 +92,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - T13: `AlbumSerializer.validate`: título repetido (com qualquer caixa) no mesmo artista e ano, ou em dois álbuns sem ano → 400 na chave `titulo`. Antes, título repetido respondia 500.
 - T13: testes `TituloUnicoAlbumTests` em `test_api.py` e dois testes novos em `AlbumModelTests`.
 - ADR 0008: título único por artista e ano.
+- ADR 0009: a caixa só é ignorada em letras sem acento (limite do SQLite, aceito).
 
 ### Alterado
 - T13: o mesmo artista pode ter álbuns homônimos de anos diferentes. A constraint `album_titulo_unico_por_artista` dá lugar a `album_titulo_ano_unico_por_artista` e `album_titulo_sem_ano_unico_por_artista` (migração `0004_album_titulo_unico_com_ano`).
@@ -120,6 +118,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - T10: `AlbumSerializer` (`artista` como id, `avaliado_em` somente leitura) e `AlbumViewSet` registrado no router em `/api/albuns/`.
 - T10: testes `AlbumApiTests` em `test_api.py`: POST, GET (lista e detalhe), PUT, PATCH e DELETE → 201, 200, 200, 200 e 204; id inexistente → 404; `artista` entra e sai como id; lista paginada e ordenada por título sem diferenciar caixa; `avaliado_em` enviado pelo cliente é ignorado.
 - T10: testes `AutenticacaoAlbumTests` em `test_api.py`: sem token, lista, detalhe, criação, PUT, PATCH e remoção → 401, sem mudar nada no banco.
+- ADR 0007: `nota` sai como texto no JSON (`"7.5"`), padrão do DRF mantido. Substituída pela ADR 0010 na T14.
+
+### Alterado
+- Docs: README ("Estado atual" e "Endpoints disponíveis") cita o CRUD de `/api/albuns/`; "Status" do BACKLOG com a T10 concluída (PR #15) e a T11 como próxima.
 
 ## T09 – Model `Album` – 2026-12-05
 
@@ -167,6 +169,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - Formatação de `setup/` e `biblioteca/` com o Black (aspas duplas, quebra de linhas longas, newline no fim do arquivo), sem mudar o comportamento; inclui a migração `0002` e a linha em branco extra no fim de `biblioteca/admin.py`.
 - Docs: "Status" do BACKLOG (T05 concluída no PR #7; T06 com commit, falta o PR) e CA da T06 marcados; "Estado atual" do README cita o CRUD de `/api/artistas/` e a instalação opcional inclui o `coverage`; CLAUDE.md aponta o router em `biblioteca/urls.py`, proíbe `pip freeze` no `requirements.txt` e registra o Black (ADR 0004).
 - Docs: BACKLOG (T05 e "Ordem padrão") passa a citar `Lower("nome")` (ADR 0005); README ganha a seção "Como usar" (token e `/api/artistas/`).
+- Docs: progresso.md com a sessão de 2026-12-03; "Status" do BACKLOG com a T06 concluída (PR #8) e a T07 como próxima (PR #9).
+- Testes: `biblioteca/tests.py` vira o pacote `biblioteca/tests/`, com um arquivo por assunto: `test_models.py` (`ArtistaModelTests`), `test_login.py` (`LoginTests`), `test_api.py` (`ArtistaApiTests`) e `test_paginacao.py` (`PaginacaoArtistaTests`). Os 19 testes não mudaram (PR #10).
+- CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
+- README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
 ### Corrigido
 - `requirements.txt` volta a ter só as dependências da API: os stubs de tipagem e o `coverage`, puxados por um `pip freeze` acidental, saem dele (ADR 0003).
