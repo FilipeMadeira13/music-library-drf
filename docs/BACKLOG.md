@@ -27,7 +27,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-10. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-11. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -53,8 +53,9 @@ Atualizado em 2026-12-10. Detalhes de cada sessão em [progresso.md](progresso.m
 | T21 | Concluída (PR #30) |
 | T22 | Concluída (PR #31) |
 | T23 | Concluída (PR #33) |
-| T25 | **Próxima** |
-| T26 a T31 | Pendentes |
+| T25 | Concluída (falta o PR) |
+| T26 | **Próxima** |
+| T27 a T31 | Pendentes |
 | T24 | Pendente (depois da T31) |
 
 ## Definição de pronto (vale para todas as tarefas)
@@ -349,11 +350,11 @@ Fazer antes da T24: assim o roteiro de aceite também pode ser executado pelo na
 
 `ArtistaAdmin` com `list_display` e `search_fields`. `AlbumAdmin` com `list_display` (título, artista, ano, gênero, nota e `avaliado_em`), `list_filter`, `search_fields` por título e `artista__nome` e `readonly_fields = ["avaliado_em"]`.
 
-- [ ] Com um superusuário logado, a lista e a tela de adição dos dois models → 200.
-- [ ] `avaliado_em` aparece só para leitura.
-- [ ] Nome de artista duplicado, com outra caixa → erro no formulário com "Já existe um artista com esse nome.".
-- [ ] Apagar pelo admin um artista que tem álbuns é bloqueado (`PROTECT`), e o artista e os álbuns continuam no banco.
-- [ ] Os testes usam `TestCase` e `client.force_login`.
+- [x] Com um superusuário logado, a lista e a tela de adição dos dois models → 200.
+- [x] `avaliado_em` aparece só para leitura.
+- [x] Nome de artista duplicado, com outra caixa → erro no formulário com "Já existe um artista com esse nome.".
+- [x] Apagar pelo admin um artista que tem álbuns é bloqueado (`PROTECT`), e o artista e os álbuns continuam no banco.
+- [x] Os testes usam `TestCase` e `client.force_login`.
 
 ### T26 – Validadores reutilizáveis de nota e ano
 **Requisitos:** RF05, RF07, RNF05 · **Depende de:** T12, T14, T25

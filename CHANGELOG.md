@@ -14,6 +14,12 @@ Mudanças fora de uma tarefa do backlog.
 - Rotas: `biblioteca/urls.py` passa `basename` explícito no `router.register` (`"artista"` e `"album"`). Os nomes das rotas (`artista-list`, `album-detail`) não mudam. CLAUDE.md registra o padrão (PR #29).
 - Docs: progresso.md ganha a sessão de 2026-12-10 (T22, T23 e E7). Este CHANGELOG move para os blocos das tarefas as entradas que tinham ficado em "Não lançado" (ADRs 0007 e 0009, pacote de testes, docs da T06 e da T10).
 
+## T25 – `Artista` e `Album` no admin – 2026-12-11
+
+### Adicionado
+- T25: `ArtistaAdmin` (lista e busca por nome) e `AlbumAdmin` (lista com título, artista, ano, gênero, nota e `avaliado_em`; filtros por gênero, nota e artista; busca por título e `artista__nome`; `avaliado_em` só para leitura) em `biblioteca/admin.py`.
+- T25: testes `AdminTests` em `test_admin.py`: lista e adição → 200, busca pelo artista, `avaliado_em` fora do formulário, nome duplicado em outra caixa → erro "Já existe um artista com esse nome." (vem da `violation_error_message` da constraint) e apagar artista com álbuns bloqueado pelo `PROTECT`.
+
 ## T23 – README – 2026-12-10
 
 ### Alterado
