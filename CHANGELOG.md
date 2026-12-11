@@ -17,6 +17,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 - CLAUDE.md: a seção "Testes" descreve o pacote `biblioteca/tests/`, e os comandos mostram como rodar um arquivo (`biblioteca.tests.test_api`) ou uma classe (`biblioteca.tests.test_api.ArtistaApiTests`).
 - README: a tabela "Estrutura" mostra `biblioteca/tests/`, e a seção "Testes" mostra como rodar um arquivo só.
 
+## T25 – `Artista` e `Album` no admin – 2026-12-11
+
+### Adicionado
+- T25: `ArtistaAdmin` (lista e busca por nome) e `AlbumAdmin` (lista com título, artista, ano, gênero, nota e `avaliado_em`; filtros por gênero, nota e artista; busca por título e `artista__nome`; `avaliado_em` só para leitura) em `biblioteca/admin.py`.
+- T25: testes `AdminTests` em `test_admin.py`: lista e adição → 200, busca pelo artista, `avaliado_em` fora do formulário, nome duplicado em outra caixa → erro "Já existe um artista com esse nome." (vem da `violation_error_message` da constraint) e apagar artista com álbuns bloqueado pelo `PROTECT`.
+
 ## T23 – README – 2026-12-10
 
 ### Alterado

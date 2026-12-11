@@ -81,7 +81,7 @@ Filtros e ordenação: BACKLOG T17–T22 (um `AlbumFilter` do django-filter; `?a
 
 ## Testes
 
-- No pacote `biblioteca/tests/`, um arquivo por assunto: `test_models.py`, `test_login.py`, `test_api.py`, `test_paginacao.py`. Arquivos novos devem começar com `test` para o Django encontrá-los. Testes de endpoint usam `APITestCase` com autenticação por token; testes só de model/ORM usam `TestCase`.
+- No pacote `biblioteca/tests/`, um arquivo por assunto: `test_models.py`, `test_login.py`, `test_api.py`, `test_paginacao.py`, `test_admin.py`. Arquivos novos devem começar com `test` para o Django encontrá-los. Testes de endpoint usam `APITestCase` com autenticação por token; testes só de model/ORM usam `TestCase`.
 - Toda classe e todo método de teste têm uma docstring curta, em português, dizendo o que é verificado.
 - Para `avaliado_em`, fixe a hora com `unittest.mock.patch("django.utils.timezone.now")`.
   Para o patch funcionar, o código precisa chamar `timezone.now()` (com `from django.utils import timezone`), nunca `from django.utils.timezone import now`.
