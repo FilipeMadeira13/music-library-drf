@@ -177,3 +177,6 @@ pyrightconfig.json
 
 # Claude Code: configurações locais da máquina (as skills em .claude/skills/ são versionadas)
 .claude/settings.local.json
+
+# VS Code: configurações locais do editor (ex.: interpretador do .venv)
+.vscode/
