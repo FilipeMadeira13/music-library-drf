@@ -9,10 +9,22 @@ Mudanças fora de uma tarefa do backlog.
 
 ### Adicionado
 - Docs: épico E7 no BACKLOG (T25 a T31: admin, API navegável com login por sessão, schema OpenAPI e Swagger UI), o requisito RNF09 e as decisões "Login no navegador", "Documentação OpenAPI" e "Regras no admin". A T24 passa a vir depois da E7 (PR #34).
+- Docs: ADR 0011, validadores de nota e ano no model: por que a nota usa `Min/MaxValueValidator` e o ano uma função, e o que o `ModelSerializer` herda deles (T26). A ADR 0010 passa a apontar para ela.
 
 ### Alterado
 - Rotas: `biblioteca/urls.py` passa `basename` explícito no `router.register` (`"artista"` e `"album"`). Os nomes das rotas (`artista-list`, `album-detail`) não mudam. CLAUDE.md registra o padrão (PR #29).
 - Docs: progresso.md ganha a sessão de 2026-12-10 (T22, T23 e E7). Este CHANGELOG move para os blocos das tarefas as entradas que tinham ficado em "Não lançado" (ADRs 0007 e 0009, pacote de testes, docs da T06 e da T10).
+- Docs: o "Estado atual" do README cita o admin (T25) e as regras de nota, ano e nome único aplicadas nele (T26); em "Regras de negócio", o CLAUDE.md diz que nota e ano ficam em `biblioteca/validators.py` e não devem ser repetidos no serializer (ADR 0011).
+
+## T26 – Validadores reutilizáveis de nota e ano – 2026-12-12
+
+### Adicionado
+- T26: `biblioteca/validators.py` com `VALIDADORES_NOTA` (`MinValueValidator(0)` e `MaxValueValidator(10)` com a mensagem `ERRO_NOTA`) e `validar_ano_lancamento` (de 1900 ao ano atual, por `timezone.localdate().year`).
+- T26: testes `AlbumValidadoresTests` em `test_models.py` (`full_clean()` com nota 11 e -1, anos 1899 e atual + 1, e o ano atual calculado na hora) e, em `test_admin.py`, nota 11 no formulário do admin → erro no campo `nota`.
+
+### Alterado
+- T26: os campos `nota` e `ano_lancamento` do `Album` passam a ter esses validadores, então o admin e o `full_clean()` também recusam valores inválidos. Migração `0007` só altera o estado dos campos (`sqlmigrate` sem SQL).
+- T26: o `AlbumSerializer` deixa de ter `validate_ano_lancamento` e os limites `min_value`/`max_value` fixos da nota: o `ModelSerializer` gera os dois a partir dos validadores do model. As mensagens e as respostas da API não mudam.
 
 ## T25 – `Artista` e `Album` no admin – 2026-12-11
 

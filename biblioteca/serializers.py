@@ -2,6 +2,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from biblioteca.models import Album, Artista
+from biblioteca.validators import ERRO_NOTA
 
 
 class ArtistaSerializer(serializers.ModelSerializer):
@@ -20,8 +21,6 @@ class ArtistaSerializer(serializers.ModelSerializer):
         return valor
 
 
-ERRO_NOTA = "A nota deve ser um número inteiro de 0 a 10."
-
 
 class AlbumSerializer(serializers.ModelSerializer):
     # A ForeignKey vira um PrimaryKeyRelatedField: o artista entra e sai como id.
@@ -38,12 +37,12 @@ class AlbumSerializer(serializers.ModelSerializer):
         ]
         # Preenchido em create e update; o valor enviado pelo cliente é ignorado.
         read_only_fields = ["avaliado_em"]
-        # Aqui e não em validate_nota: o DRF só chama validate_nota depois de
-        # converter o valor, e 7.5 e "abc" já falham na conversão (ADR 0010).
+        # Os limites 0 e 10 vêm dos validadores do model (T26): o ModelSerializer
+        # os converte em min_value/max_value. Ele não aproveita a mensagem deles,
+        # por isso ela é repetida aqui, junto com a de 7.5 e "abc", que falham
+        # antes, na conversão para inteiro (ADR 0010).
         extra_kwargs = {
             "nota": {
-                "min_value": 0,
-                "max_value": 10,
                 "error_messages": {
                     "invalid": ERRO_NOTA,
                     "min_value": ERRO_NOTA,
@@ -52,18 +51,6 @@ class AlbumSerializer(serializers.ModelSerializer):
                 },
             }
         }
-
-    def validate_ano_lancamento(self, valor: int | None) -> int | None:
-        # O DRF chama este método também quando o cliente envia null.
-        if valor is None:
-            return valor
-        # Calculado a cada validação e no fuso local (ADR 0002).
-        ano_atual = timezone.localdate().year
-        if not 1900 <= valor <= ano_atual:
-            raise serializers.ValidationError(
-                f"O ano de lançamento deve estar entre 1900 e {ano_atual}."
-            )
-        return valor
 
     def validate(self, attrs: dict) -> dict:
         # A regra cruza três campos, por isso fica aqui e não em validate_titulo.

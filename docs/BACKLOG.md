@@ -27,7 +27,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-11. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-12. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -54,8 +54,9 @@ Atualizado em 2026-12-11. Detalhes de cada sessão em [progresso.md](progresso.m
 | T22 | Concluída (PR #31) |
 | T23 | Concluída (PR #33) |
 | T25 | Concluída (falta o PR) |
-| T26 | **Próxima** |
-| T27 a T31 | Pendentes |
+| T26 | Concluída (PR #37) |
+| T27 | **Próxima** |
+| T28 a T31 | Pendentes |
 | T24 | Pendente (depois da T31) |
 
 ## Definição de pronto (vale para todas as tarefas)
@@ -361,11 +362,11 @@ Fazer antes da T24: assim o roteiro de aceite também pode ser executado pelo na
 
 Hoje as regras da nota e do ano só existem no serializer, e pelo admin daria para salvar nota 11. Criar `biblioteca/validators.py` e ligar os validadores aos campos do model; a migração não muda o banco. O serializer passa a usar os mesmos validadores, com as mesmas mensagens.
 
-- [ ] `full_clean()` com nota `11` ou `-1` → `ValidationError` na chave `nota`.
-- [ ] `full_clean()` com ano `1899` ou o ano atual + 1 → `ValidationError` na chave `ano_lancamento`.
-- [ ] O ano atual é calculado na hora, com `timezone.localdate().year`.
-- [ ] Os testes da API da T12 e da T14 passam sem mudança.
-- [ ] Nota `11` no formulário do admin → erro no campo `nota`.
+- [x] `full_clean()` com nota `11` ou `-1` → `ValidationError` na chave `nota`.
+- [x] `full_clean()` com ano `1899` ou o ano atual + 1 → `ValidationError` na chave `ano_lancamento`.
+- [x] O ano atual é calculado na hora, com `timezone.localdate().year`.
+- [x] Os testes da API da T12 e da T14 passam sem mudança.
+- [x] Nota `11` no formulário do admin → erro no campo `nota`.
 
 ### T27 – Preencher `avaliado_em` pelo admin
 **Requisitos:** RF09 · **Depende de:** T15, T25

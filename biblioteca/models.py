@@ -1,6 +1,8 @@
 from django.db import models
 from django.db.models.functions import Lower
 
+from biblioteca.validators import VALIDADORES_NOTA, validar_ano_lancamento
+
 
 class Artista(models.Model):
     nome = models.CharField(max_length=200)
@@ -24,9 +26,13 @@ class Album(models.Model):
     artista = models.ForeignKey(
         Artista, on_delete=models.PROTECT, related_name="albuns"
     )
-    ano_lancamento = models.PositiveSmallIntegerField(null=True, blank=True)
+    ano_lancamento = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[validar_ano_lancamento]
+    )
     genero = models.CharField(max_length=100, blank=True)
-    nota = models.PositiveSmallIntegerField(null=True, blank=True)
+    nota = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=VALIDADORES_NOTA
+    )
     avaliado_em = models.DateTimeField(null=True, blank=True)
 
     class Meta:
