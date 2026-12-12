@@ -54,7 +54,7 @@ Atualizado em 2026-12-12. Detalhes de cada sessão em [progresso.md](progresso.m
 | T22 | Concluída (PR #31) |
 | T23 | Concluída (PR #33) |
 | T25 | Concluída (falta o PR) |
-| T26 | Concluída (falta o PR) |
+| T26 | Concluída (PR #37) |
 | T27 | **Próxima** |
 | T28 a T31 | Pendentes |
 | T24 | Pendente (depois da T31) |
