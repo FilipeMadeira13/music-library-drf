@@ -1,6 +1,11 @@
+import datetime
+from unittest import mock
+
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.test import TestCase
+from django.utils import timezone
 
 from biblioteca.models import Album, Artista
 
@@ -73,3 +78,57 @@ class AlbumModelTests(TestCase):
     def test_string_do_album_retorna_titulo(self):
         """str(album) devolve o título."""
         self.assertEqual(str(self.album), "OK Computer")
+
+
+class AlbumValidadoresTests(TestCase):
+    """T26: full_clean() aplica as regras de nota e ano, fora da API."""
+
+    def setUp(self) -> None:
+        self.artista = Artista.objects.create(nome="Radiohead")
+
+    def validar(self, **campos) -> None:
+        Album(titulo="Kid A", artista=self.artista, **campos).full_clean()
+
+    def test_nota_fora_de_0_a_10_da_erro_na_chave_nota(self):
+        """Notas 11 e -1 levantam ValidationError só na chave nota."""
+        for nota in [11, -1]:
+            with self.subTest(nota=nota):
+                with self.assertRaises(ValidationError) as contexto:
+                    self.validar(nota=nota)
+                self.assertEqual(
+                    contexto.exception.message_dict,
+                    {"nota": ["A nota deve ser um número inteiro de 0 a 10."]},
+                )
+
+    def test_nota_de_0_a_10_ou_vazia_e_aceita(self):
+        """Notas 0 e 10, e a nota vazia, passam no full_clean()."""
+        for nota in [0, 10, None]:
+            with self.subTest(nota=nota):
+                self.validar(nota=nota)
+
+    def test_ano_fora_do_intervalo_da_erro_na_chave_ano_lancamento(self):
+        """1899 e o ano atual + 1 levantam ValidationError em ano_lancamento."""
+        ano_atual = timezone.localdate().year
+        mensagem = f"O ano de lançamento deve estar entre 1900 e {ano_atual}."
+        for ano in [1899, ano_atual + 1]:
+            with self.subTest(ano=ano):
+                with self.assertRaises(ValidationError) as contexto:
+                    self.validar(ano_lancamento=ano)
+                self.assertEqual(
+                    contexto.exception.message_dict, {"ano_lancamento": [mensagem]}
+                )
+
+    def test_ano_no_intervalo_ou_vazio_e_aceito(self):
+        """1900, o ano atual e o ano vazio passam no full_clean()."""
+        for ano in [1900, timezone.localdate().year, None]:
+            with self.subTest(ano=ano):
+                self.validar(ano_lancamento=ano)
+
+    def test_ano_atual_e_calculado_na_hora(self):
+        """O limite segue timezone.localdate(): com a data em 2030, 2030 vale."""
+        with mock.patch(
+            "django.utils.timezone.localdate", return_value=datetime.date(2030, 1, 1)
+        ):
+            self.validar(ano_lancamento=2030)
+            with self.assertRaises(ValidationError):
+                self.validar(ano_lancamento=2031)

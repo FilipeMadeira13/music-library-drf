@@ -1,6 +1,6 @@
 # ADR 0010 – Nota inteira de 0 a 10
 
-- **Status:** Aceito (substitui a ADR 0007)
+- **Status:** Aceito (substitui a ADR 0007; validação revista pela ADR 0011)
 - **Data:** 2026-12-08
 - **Tarefas:** T09, T14, T15, T23, T24 · **Requisitos:** RF07, RF08
 

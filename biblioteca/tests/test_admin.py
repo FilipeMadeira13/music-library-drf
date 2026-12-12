@@ -66,3 +66,17 @@ class AdminTests(TestCase):
         self.assertTrue(resposta.context["protected"])
         self.assertTrue(Artista.objects.filter(pk=self.artista.pk).exists())
         self.assertTrue(Album.objects.filter(pk=self.album.pk).exists())
+
+    def test_nota_11_no_formulario_mostra_erro_no_campo_nota(self):
+        """T26: nota 11 no formulário de álbum dá erro no campo nota."""
+        resposta = self.client.post(
+            reverse("admin:biblioteca_album_add"),
+            {"titulo": "Kid A", "artista": self.artista.pk, "nota": 11},
+        )
+        # Formulário inválido: o admin devolve a página com o erro, sem salvar.
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.context["adminform"].form.errors["nota"],
+            ["A nota deve ser um número inteiro de 0 a 10."],
+        )
+        self.assertFalse(Album.objects.filter(titulo="Kid A").exists())
