@@ -58,7 +58,7 @@ Atualizado em 2026-12-17. Detalhes de cada sessão em [progresso.md](progresso.m
 | T25 | Concluída (PR #36) |
 | T26 | Concluída (PR #37) |
 | T27 | Concluída (PR #47) |
-| T28 | Concluída |
+| T28 | Concluída (PR #48) |
 | T29 | **Próxima** |
 | T30, T31 | Pendentes |
 | T32 | Em espera: o `simplejwt` ainda não suporta o Django 6.1 |
