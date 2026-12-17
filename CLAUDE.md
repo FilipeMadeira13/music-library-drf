@@ -12,7 +12,7 @@ Esses dois arquivos são a fonte da verdade. Se algo aqui conflitar com eles, va
 
 ## Como trabalhar neste projeto
 
-- **Uma tarefa do backlog por vez**, na "Ordem sugerida" do backlog (não é a ordem dos números: a T32 vem antes da T28, e a T24 depois da E7 e da T33). Antes de começar, leia os critérios de aceite (CA) da tarefa e as "Decisões tomadas" do backlog.
+- **Uma tarefa do backlog por vez**, na "Ordem sugerida" do backlog (não é a ordem dos números: a T24 vem depois da E7 e da T33; a T32 está em espera). Antes de começar, leia os critérios de aceite (CA) da tarefa e as "Decisões tomadas" do backlog.
 - **Não adiante tarefas futuras.** Ex.: em T06 não implemente a validação de T07 nem o 409 de T16.
 - Ao terminar, marque os CA cumpridos com `[x]` no `BACKLOG.md`.
 - Uma branch por tarefa (ex.: `t03-drf`), commit com prefixo da tarefa (ex.: `T03: configura o DRF`). Não faça commit nem push sem pedido.
@@ -50,14 +50,14 @@ python manage.py test biblioteca.tests.test_api.ArtistaApiTests   # uma classe s
 
 - `setup/` – projeto Django (`settings.py`, `urls.py`).
 - `biblioteca/` – o único app: models, serializers, views, filtros e testes.
-- Rotas da API sob `/api/` via `DefaultRouter` em `biblioteca/urls.py` (incluído em `setup/urls.py`). Token em `POST /api/token/` (`obtain_auth_token`).
+- Rotas da API sob `/api/` via `DefaultRouter` em `biblioteca/urls.py` (incluído em `setup/urls.py`). Token em `POST /api/token/` (`obtain_auth_token`). Login por sessão, para a API navegável, em `/api-auth/`.
 - Todo `router.register` passa `basename` explícito, no singular e minúsculo, sem acento (`basename="artista"`, `basename="album"`). Os nomes das rotas saem dele (`artista-list`, `album-detail`) e os testes usam esses nomes com `reverse()`.
 
 ## Convenções
 
 - **Português sem acento** em URLs, nomes de campos, parâmetros e nomes de models: `artistas`, `albuns`, `ano_lancamento`, `avaliado_em`, `sem_nota`. Mensagens de erro ao usuário em português com acento.
 - Segredos só por variável de ambiente (`DJANGO_SECRET_KEY`, carregada do `.env`). Nunca escreva chaves no código; `.env` e `db.sqlite3` não vão para o git.
-- Configuração global do DRF (`REST_FRAMEWORK` em `settings.py`): só `TokenAuthentication`, `IsAuthenticated`, `PageNumberPagination` com `PAGE_SIZE = 20`, `DjangoFilterBackend` e `OrderingFilter`. Não sobrescreva isso por view sem motivo.
+- Configuração global do DRF (`REST_FRAMEWORK` em `settings.py`): `TokenAuthentication` e depois `SessionAuthentication` (nessa ordem, para o 401 não virar 403; ADR 0012), `IsAuthenticated`, `PageNumberPagination` com `PAGE_SIZE = 20`, `DjangoFilterBackend` e `OrderingFilter`. Não sobrescreva isso por view sem motivo.
 - Localização: `LANGUAGE_CODE = "pt-br"`, `TIME_ZONE = "America/Fortaleza"`, `USE_TZ = True` (RNF08). As mensagens padrão do Django/DRF saem em português (ex.: `"Este campo é obrigatório."`); testes que conferem essas mensagens devem esperar o texto em português.
 - `INSTALLED_APPS` deve conter `rest_framework`, `rest_framework.authtoken` (caminho completo), `django_filters` e `biblioteca.apps.BibliotecaConfig`.
 - `.env` carregado por `python-dotenv`; `DJANGO_SECRET_KEY` ausente ou vazia → `ImproperlyConfigured` (ADR 0001).
@@ -82,7 +82,7 @@ Filtros e ordenação: BACKLOG T17–T22 (um `AlbumFilter` do django-filter; `?a
 
 ## Testes
 
-- No pacote `biblioteca/tests/`, um arquivo por assunto: `test_models.py`, `test_login.py`, `test_api.py`, `test_paginacao.py`, `test_admin.py`. Arquivos novos devem começar com `test` para o Django encontrá-los. Testes de endpoint usam `APITestCase` com autenticação por token; testes só de model/ORM usam `TestCase`.
+- No pacote `biblioteca/tests/`, um arquivo por assunto: `test_models.py`, `test_login.py`, `test_sessao.py`, `test_api.py`, `test_paginacao.py`, `test_admin.py`. Arquivos novos devem começar com `test` para o Django encontrá-los. Testes de endpoint usam `APITestCase` com autenticação por token; testes só de model/ORM usam `TestCase`.
 - Toda classe e todo método de teste têm uma docstring curta, em português, dizendo o que é verificado.
 - Para `avaliado_em`, fixe a hora com `unittest.mock.patch("django.utils.timezone.now")`.
   Para o patch funcionar, o código precisa chamar `timezone.now()` (com `from django.utils import timezone`), nunca `from django.utils.timezone import now`.
