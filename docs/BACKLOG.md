@@ -59,8 +59,9 @@ Atualizado em 2026-12-17. Detalhes de cada sessão em [progresso.md](progresso.m
 | T26 | Concluída (PR #37) |
 | T27 | Concluída (PR #47) |
 | T28 | Concluída (PR #48) |
-| T29 | **Próxima** |
-| T30, T31 | Pendentes |
+| T29 | Concluída (PR #49) |
+| T30 | **Próxima** |
+| T31 | Pendente |
 | T32 | Em espera: o `simplejwt` ainda não suporta o Django 6.1 |
 | T33 | Pendente (antes da T24) |
 | T24 | Pendente (depois da T33) |
@@ -402,12 +403,12 @@ Adicionar `SessionAuthentication` em `REST_FRAMEWORK`, depois da `JWTAuthenticat
 
 Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTALLED_APPS`, e `DEFAULT_SCHEMA_CLASS` em `REST_FRAMEWORK`. Em `SPECTACULAR_SETTINGS`: título, versão e `SERVE_PERMISSIONS` exigindo autenticação. O schema fica em `/api/schema/`.
 
-- [ ] `python manage.py spectacular --validate --file <arquivo temporário>` termina sem erros nem avisos.
-- [ ] Sem credencial → 401.
-- [ ] Com token → 200, com os paths de artistas, álbuns, `/api/artistas/{id}/albuns/` e `/api/token/`.
-- [ ] A lista de álbuns documenta os parâmetros `artista`, `sem_nota` (`true`/`false`), `genero` e `ordering`.
-- [ ] `/api/artistas/{id}/albuns/` aparece como lista paginada de álbuns, não de artistas.
-- [ ] `avaliado_em` aparece como `readOnly`.
+- [x] `python manage.py spectacular --validate --file <arquivo temporário>` termina sem erros nem avisos.
+- [x] Sem credencial → 401.
+- [x] Com token → 200, com os paths de artistas, álbuns, `/api/artistas/{id}/albuns/` e `/api/token/`.
+- [x] A lista de álbuns documenta os parâmetros `artista`, `sem_nota` (`true`/`false`), `genero` e `ordering`.
+- [x] `/api/artistas/{id}/albuns/` aparece como lista paginada de álbuns, não de artistas.
+- [x] `avaliado_em` aparece como `readOnly`.
 
 ### T30 – Swagger UI
 **Requisitos:** RNF09 · **Depende de:** T28, T29

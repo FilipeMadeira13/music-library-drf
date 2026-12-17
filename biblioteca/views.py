@@ -1,5 +1,6 @@
 from django.db.models import ProtectedError
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.request import Request
@@ -25,6 +26,9 @@ class ArtistaViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_409_CONFLICT,
             )
 
+    # O schema é deduzido do serializer_class da view, que é o de artistas. Aqui a
+    # resposta é de álbuns, e filters=False porque a action não aplica ?ordering=.
+    @extend_schema(responses=AlbumSerializer(many=True), filters=False)
     @action(detail=True)
     def albuns(self, request: Request, pk: str | None = None) -> Response:
         # get_object responde 404 para um id inexistente e passa pelas permissões.
@@ -37,6 +41,28 @@ class ArtistaViewSet(viewsets.ModelViewSet):
         return self.get_paginated_response(serializer.data)
 
 
+# Só muda a documentação. Sem isto, sem_nota sairia com o tipo do campo nota (um
+# inteiro de 0 a 10), e ordering não diria quais campos aceita.
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "sem_nota",
+                str,
+                enum=["true", "false"],
+                description="`true`: só álbuns sem nota; `false`: só álbuns com nota.",
+            ),
+            OpenApiParameter(
+                "ordering",
+                str,
+                description=(
+                    "Ordena por `nota`, `ano_lancamento` ou `titulo`. "
+                    "Com `-` na frente, a ordem é decrescente (ex.: `-nota`)."
+                ),
+            ),
+        ]
+    )
+)
 class AlbumViewSet(viewsets.ModelViewSet):
     queryset = Album.objects.all()
     serializer_class = AlbumSerializer
