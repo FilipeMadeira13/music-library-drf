@@ -26,6 +26,7 @@ Mudanças fora de uma tarefa do backlog.
 
 ### Alterado
 - T28: a T32 (JWT) fica em espera, porque o `djangorestframework-simplejwt` 5.5.1 ainda não suporta o Django 6.1. A T28 foi feita com a `TokenAuthentication`, como o BACKLOG previa.
+- Docs: no BACKLOG, a T32 deixa de bloquear a T24 e a T39, e os critérios da T29 e da T30 passam a citar a `TokenAuthentication`. A T32 ganha um critério para atualizar o schema e o Swagger.
 
 ## T27 – `avaliado_em` pelo admin – 2026-12-17
 

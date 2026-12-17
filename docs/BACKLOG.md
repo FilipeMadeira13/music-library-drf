@@ -337,7 +337,7 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 - [x] Mostra como obter o token e usá-lo, com exemplos `curl` para criar um artista, criar um álbum, dar nota e usar os filtros.
 
 ### T24 – Roteiro de aceite e cobertura dos testes
-**Requisitos:** RNF06, "Como sei que funciona" · **Depende de:** T01 a T23, E7 (T25 a T31), T32 e T33
+**Requisitos:** RNF06, "Como sei que funciona" · **Depende de:** T01 a T23, E7 (T25 a T31) e T33
 
 - [ ] Roteiro manual executado com sucesso (com `curl` ou pelo Swagger):
   - Cadastrar um artista e alguns álbuns dele usando um token.
@@ -404,7 +404,7 @@ Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTAL
 
 - [ ] `python manage.py spectacular --validate --file <arquivo temporário>` termina sem erros nem avisos.
 - [ ] Sem credencial → 401.
-- [ ] Com token → 200, com os paths de artistas, álbuns, `/api/artistas/{id}/albuns/`, `/api/token/` e `/api/token/refresh/`.
+- [ ] Com token → 200, com os paths de artistas, álbuns, `/api/artistas/{id}/albuns/` e `/api/token/`.
 - [ ] A lista de álbuns documenta os parâmetros `artista`, `sem_nota` (`true`/`false`), `genero` e `ordering`.
 - [ ] `/api/artistas/{id}/albuns/` aparece como lista paginada de álbuns, não de artistas.
 - [ ] `avaliado_em` aparece como `readOnly`.
@@ -416,8 +416,8 @@ Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTAL
 
 - [ ] Logado por sessão → 200 em HTML.
 - [ ] Sem credencial → 401.
-- [ ] O schema declara os esquemas de segurança do JWT (`jwtAuth`) e da sessão (`cookieAuth`).
-- [ ] Conferido à mão: em "Authorize", com o token `access`, o "Try it out" de `GET /api/albuns/?sem_nota=true` responde 200.
+- [ ] O schema declara os esquemas de segurança do token (`tokenAuth`) e da sessão (`cookieAuth`).
+- [ ] Conferido à mão: em "Authorize", com `Token <chave>`, o "Try it out" de `GET /api/albuns/?sem_nota=true` responde 200.
 
 ### T31 – Documentar as interfaces de teste
 **Requisitos:** RNF03, RNF09 · **Depende de:** T25 a T30
@@ -430,10 +430,10 @@ Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTAL
 
 ## E8 – Preparação para produção
 
-Vem das issues #38 a #44 do GitHub (a #45 corresponde às T29 e T30). A T32 é feita antes da T28, e a T33 antes da T24; o resto vem depois da T24.
+Vem das issues #38 a #44 do GitHub (a #45 corresponde às T29 e T30). A T33 é feita antes da T24, e o resto vem depois dela. A T32 está em espera e não bloqueia nenhuma tarefa: entra quando o `simplejwt` suportar o Django 6.1.
 
 ### T32 – Autenticação por JWT
-**Requisitos:** RNF04 · **Issue:** #40 · **Depende de:** T04, T08 · **Fazer antes da** T28
+**Requisitos:** RNF04 · **Issue:** #40 · **Depende de:** T04, T08 e suporte do `simplejwt` ao Django 6.1
 
 Conferir primeiro se o `djangorestframework-simplejwt` suporta o Django 6.1. Se não suportar, a tarefa espera e a T28 segue com a `TokenAuthentication`. **Conferido em 2026-12-17: em espera.** A versão 5.5.1 declara suporte até o Django 5.2, e os testes da branch principal vão até o 6.0. Se suportar: `JWTAuthentication` no lugar da `TokenAuthentication` em `REST_FRAMEWORK`, `/api/token/` passa a devolver o par de tokens, `/api/token/refresh/` renova o `access`, e o `rest_framework.authtoken` sai do `INSTALLED_APPS`.
 
@@ -443,6 +443,7 @@ Conferir primeiro se o `djangorestframework-simplejwt` suporta o Django 6.1. Se 
 - [ ] `IsAuthenticated` continua sendo a permissão padrão.
 - [ ] Os testes que usavam `Token <chave>` passam com `Bearer <access>`.
 - [ ] Os exemplos `curl` do README usam JWT.
+- [ ] Se a T29 e a T30 já estiverem feitas: o schema inclui `/api/token/refresh/` e declara `jwtAuth` no lugar de `tokenAuth`, e o "Authorize" do Swagger funciona com o `access`.
 - [ ] Uma ADR registra a troca e a validade escolhida para os tokens.
 
 ### T33 – Busca por texto (`?search=`)
@@ -514,13 +515,13 @@ Workflow em `.github/workflows/` com um PostgreSQL de serviço, `ruff` e testes 
 - [ ] `python manage.py check --deploy` foi rodado, e os avisos foram tratados ou justificados.
 
 ### T39 – Usuário de demonstração só de leitura
-**Requisitos:** RF17, RNF04 · **Issue:** #44 · **Depende de:** T32
+**Requisitos:** RF17, RNF04 · **Issue:** #44 · **Depende de:** T28
 
 Uma permissão global recusa métodos de escrita para usuários do grupo `demonstracao`. Um comando do `manage.py` cria o grupo, o usuário e os dados de exemplo.
 
 - [ ] Com o usuário de demonstração, `GET` nos endpoints de artistas e álbuns → 200.
 - [ ] Com ele, `POST`, `PUT`, `PATCH` e `DELETE` → 403, e nada muda no banco.
-- [ ] Ele consegue obter e renovar o token, mas não entra no admin.
+- [ ] Ele consegue obter o token (e renová-lo, se a T32 já estiver feita), mas não entra no admin.
 - [ ] Os outros usuários continuam podendo escrever, e sem credencial a resposta continua 401.
 - [ ] Rodar o comando duas vezes não duplica dados.
 
@@ -546,8 +547,9 @@ E3: T14 → T15
 E4: T16
 E5: T17 → T18 → T19 → T20 → T21 → T22
 E6: T23 → (E7, T33) → T24
-E7: T25 → T26 → T27 → (T32) → T28 → T29 → T30 → T31
-E8: T32 (antes da T28), T33 (antes da T24), T34 → T35 → T36 → T37 → T38 → T39 → T40
+E7: T25 → T26 → T27 → T28 → T29 → T30 → T31
+E8: T33 (antes da T24), T34 → T35 → T36 → T37 → T38 → T39 → T40
+    T32 em espera, até o simplejwt suportar o Django 6.1
 ```
 
 ## Matriz de rastreabilidade
