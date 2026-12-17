@@ -9,6 +9,7 @@ Mudanças fora de uma tarefa do backlog.
 
 ### Adicionado
 - Docs: épico E7 no BACKLOG (T25 a T31: admin, API navegável com login por sessão, schema OpenAPI e Swagger UI), o requisito RNF09 e as decisões "Login no navegador", "Documentação OpenAPI" e "Regras no admin". A T24 passa a vir depois da E7 (PR #34).
+- Docs: épico E8 no BACKLOG (T32 a T40: JWT, busca, PostgreSQL, cobertura mínima, CI, Docker, configuração de produção, usuário de demonstração e publicação), a partir das issues #38 a #44. Requisitos novos RF16, RF17, RNF10 e RNF11; RNF02, RNF03, RNF04 e RNF07 revistos; o deploy sai de "Fora do escopo".
 - Docs: ADR 0011, validadores de nota e ano no model: por que a nota usa `Min/MaxValueValidator` e o ano uma função, e o que o `ModelSerializer` herda deles (T26). A ADR 0010 passa a apontar para ela.
 
 ### Alterado
