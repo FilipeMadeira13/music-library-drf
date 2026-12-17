@@ -3,8 +3,8 @@
 API REST pessoal para catalogar álbuns de música, dar notas e organizá-los por artista.
 É um projeto de **aprendizado de Django REST Framework**, com um único usuário.
 
-- O que o sistema deve fazer: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) (RF01–RF15, RNF01–RNF08).
-- Como e em que ordem construir: [docs/BACKLOG.md](docs/BACKLOG.md) (tarefas T01–T24, com critérios de aceite).
+- O que o sistema deve fazer: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) (RF01–RF15, RNF01–RNF09).
+- Como e em que ordem construir: [docs/BACKLOG.md](docs/BACKLOG.md) (tarefas T01–T31, com critérios de aceite).
 - Decisões de arquitetura: [docs/decisoes/](docs/decisoes/). Mudanças: [CHANGELOG.md](CHANGELOG.md) (atualize ao fechar cada tarefa).
 - Onde paramos: [docs/progresso.md](docs/progresso.md). No início da sessão, rode `/iniciar-sessao` (lê os docs e ADRs, confere com o código e resume onde paramos, sem editar); ao encerrar, rode `/encerrar-sessao` (atualiza progresso, status no BACKLOG, CLAUDE.md e ADRs, e mostra o diff sem commitar).
 
