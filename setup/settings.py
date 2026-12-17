@@ -140,8 +140,11 @@ MAILERS = {
 }
 
 REST_FRAMEWORK = {
+    # A ordem importa: o WWW-Authenticate do 401 vem da primeira classe. Com a sessão
+    # na frente, uma requisição sem credencial receberia 403 (ADR 0012).
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",

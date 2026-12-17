@@ -58,8 +58,10 @@ Atualizado em 2026-12-17. Detalhes de cada sessão em [progresso.md](progresso.m
 | T25 | Concluída (PR #36) |
 | T26 | Concluída (PR #37) |
 | T27 | Concluída (PR #47) |
-| T32 | **Próxima** (antes da T28) |
-| T28 a T31 | Pendentes |
+| T28 | Concluída |
+| T29 | **Próxima** |
+| T30, T31 | Pendentes |
+| T32 | Em espera: o `simplejwt` ainda não suporta o Django 6.1 |
 | T33 | Pendente (antes da T24) |
 | T24 | Pendente (depois da T33) |
 | T34 a T40 | Pendentes (depois da T24) |
@@ -385,15 +387,15 @@ A regra da T15 vira uma função usada pelo serializer e pelo `AlbumAdmin.save_m
 - [x] Os testes da T15 continuam passando.
 
 ### T28 – API navegável com login por sessão
-**Requisitos:** RNF04, RNF09 · **Depende de:** T03, T08, T32
+**Requisitos:** RNF04, RNF09 · **Depende de:** T03, T08 (a T32 está em espera)
 
 Adicionar `SessionAuthentication` em `REST_FRAMEWORK`, depois da `JWTAuthentication` (ou da `TokenAuthentication`, se a T32 estiver em espera), e `path("api-auth/", include("rest_framework.urls"))` em `setup/urls.py`.
 
-- [ ] Sem credencial → 401 nos endpoints existentes; os testes da T08 continuam passando.
-- [ ] `GET /api-auth/login/` → 200.
-- [ ] Logado por sessão, `GET /api/albuns/` com `Accept: text/html` → 200 em HTML.
-- [ ] Com `APIClient(enforce_csrf_checks=True)`, um `POST` por sessão sem CSRF → 403; com token, o CSRF não é exigido.
-- [ ] Uma ADR registra o login por sessão.
+- [x] Sem credencial → 401 nos endpoints existentes; os testes da T08 continuam passando.
+- [x] `GET /api-auth/login/` → 200.
+- [x] Logado por sessão, `GET /api/albuns/` com `Accept: text/html` → 200 em HTML.
+- [x] Com `APIClient(enforce_csrf_checks=True)`, um `POST` por sessão sem CSRF → 403; com token, o CSRF não é exigido.
+- [x] Uma ADR registra o login por sessão.
 
 ### T29 – Schema OpenAPI com drf-spectacular
 **Requisitos:** RNF09 · **Depende de:** T22
@@ -433,7 +435,7 @@ Vem das issues #38 a #44 do GitHub (a #45 corresponde às T29 e T30). A T32 é f
 ### T32 – Autenticação por JWT
 **Requisitos:** RNF04 · **Issue:** #40 · **Depende de:** T04, T08 · **Fazer antes da** T28
 
-Conferir primeiro se o `djangorestframework-simplejwt` suporta o Django 6.1. Se não suportar, a tarefa espera e a T28 segue com a `TokenAuthentication`. Se suportar: `JWTAuthentication` no lugar da `TokenAuthentication` em `REST_FRAMEWORK`, `/api/token/` passa a devolver o par de tokens, `/api/token/refresh/` renova o `access`, e o `rest_framework.authtoken` sai do `INSTALLED_APPS`.
+Conferir primeiro se o `djangorestframework-simplejwt` suporta o Django 6.1. Se não suportar, a tarefa espera e a T28 segue com a `TokenAuthentication`. **Conferido em 2026-12-17: em espera.** A versão 5.5.1 declara suporte até o Django 5.2, e os testes da branch principal vão até o 6.0. Se suportar: `JWTAuthentication` no lugar da `TokenAuthentication` em `REST_FRAMEWORK`, `/api/token/` passa a devolver o par de tokens, `/api/token/refresh/` renova o `access`, e o `rest_framework.authtoken` sai do `INSTALLED_APPS`.
 
 - [ ] `POST /api/token/` com credenciais válidas → 200 com `access` e `refresh`.
 - [ ] `POST /api/token/refresh/` com um `refresh` válido → 200 com um `access` novo.

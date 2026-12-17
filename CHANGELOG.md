@@ -17,6 +17,16 @@ Mudanças fora de uma tarefa do backlog.
 - Docs: progresso.md ganha a sessão de 2026-12-10 (T22, T23 e E7). Este CHANGELOG move para os blocos das tarefas as entradas que tinham ficado em "Não lançado" (ADRs 0007 e 0009, pacote de testes, docs da T06 e da T10).
 - Docs: o "Estado atual" do README cita o admin (T25) e as regras de nota, ano e nome único aplicadas nele (T26); em "Regras de negócio", o CLAUDE.md diz que nota e ano ficam em `biblioteca/validators.py` e não devem ser repetidos no serializer (ADR 0011).
 
+## T28 – API navegável com login por sessão – 2026-12-17
+
+### Adicionado
+- T28: `SessionAuthentication` como segunda classe global, depois da `TokenAuthentication`, e login e logout em `/api-auth/`. Sem credencial, a resposta continua 401; a escrita por sessão exige CSRF.
+- T28: testes `LoginPorSessaoTests` e `CsrfTests` em `test_sessao.py`.
+- T28: ADR 0012, login por sessão na API navegável.
+
+### Alterado
+- T28: a T32 (JWT) fica em espera, porque o `djangorestframework-simplejwt` 5.5.1 ainda não suporta o Django 6.1. A T28 foi feita com a `TokenAuthentication`, como o BACKLOG previa.
+
 ## T27 – `avaliado_em` pelo admin – 2026-12-17
 
 ### Adicionado
