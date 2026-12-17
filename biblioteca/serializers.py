@@ -1,6 +1,6 @@
-from django.utils import timezone
 from rest_framework import serializers
 
+from biblioteca.avaliacao import calcular_avaliado_em
 from biblioteca.models import Album, Artista
 from biblioteca.validators import ERRO_NOTA
 
@@ -79,15 +79,15 @@ class AlbumSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data: dict) -> Album:
-        if validated_data.get("nota") is not None:
-            validated_data["avaliado_em"] = timezone.now()
+        validated_data["avaliado_em"] = calcular_avaliado_em(validated_data.get("nota"))
         return super().create(validated_data)
 
     def update(self, instance: Album, validated_data: dict) -> Album:
         # Sem nota no corpo, vale a atual: nada muda em avaliado_em.
         # Aqui instance ainda tem a nota antiga; super().update() é que a troca.
-        nota = validated_data.get("nota", instance.nota)
-        if nota != instance.nota:
-            # Nota 0 é uma avaliação; só None significa "sem nota".
-            validated_data["avaliado_em"] = None if nota is None else timezone.now()
+        validated_data["avaliado_em"] = calcular_avaliado_em(
+            nota=validated_data.get("nota", instance.nota),
+            nota_anterior=instance.nota,
+            avaliado_em=instance.avaliado_em,
+        )
         return super().update(instance, validated_data)

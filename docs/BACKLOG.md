@@ -10,7 +10,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | Nota | Número inteiro de 0 a 10, opcional. Sai como número no JSON (ADR 0010). |
 | Unicidade | Nome do artista e trio título+artista+ano de lançamento, ignorando maiúsculas/minúsculas. "Sem ano" conta como um valor (ADR 0008). No SQLite, a caixa só é ignorada em letras sem acento (ADR 0009). |
 | Apagar artista com álbuns | Responde **409 Conflict**. |
-| Token | Obtido com `POST /api/token/` (`obtain_auth_token`). |
+| Token | Obtido com `POST /api/token/` (`obtain_auth_token`). A T32 troca por JWT (`access` e `refresh`), se o `simplejwt` suportar o Django 6.1. |
 | Paginação | `PageNumberPagination` com `page_size = 20`. |
 | Ordem padrão | Artistas por `nome` e álbuns por `titulo`, sem diferenciar maiúsculas (ADRs 0005 e 0006). Nos álbuns, os empates saem por título e `pk`, também com `?ordering=`. |
 | `?genero=` | Igual, ignorando maiúsculas (`iexact`). |
@@ -21,13 +21,15 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 | Campo de ordenação do ano | `ano_lancamento`. |
 | `?artista=<id>` inexistente | Responde 400. |
 | Tamanho dos textos | `max_length`: `Artista.nome` = 200, `Album.titulo` = 200, `Album.genero` = 100. Acima disso, a API responde 400 no campo. |
-| Login no navegador | `SessionAuthentication` como 2ª classe global, depois do Token. Sem credencial, a resposta continua 401 (o `WWW-Authenticate` vem da 1ª classe). Login em `/api-auth/`. |
+| Login no navegador | `SessionAuthentication` como 2ª classe global, depois da classe de token (JWT a partir da T32). Sem credencial, a resposta continua 401 (o `WWW-Authenticate` vem da 1ª classe). Login em `/api-auth/`. |
 | Documentação OpenAPI | `drf-spectacular`: schema em `/api/schema/`, Swagger UI em `/api/docs/`. As duas rotas exigem autenticação. Os arquivos do Swagger UI vêm do CDN padrão. |
+| Produção | Depois da versão local (T24), a API passa para PostgreSQL, Docker e uma URL pública (E8). |
+| Acesso de demonstração | Usuário do grupo `demonstracao`, só de leitura, com dados de exemplo. Escrita → 403. |
 | Regras no admin | O admin aplica as mesmas regras da API: nota, ano, unicidade e `avaliado_em`. |
 
 ## Status
 
-Atualizado em 2026-12-12. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-17. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -55,9 +57,12 @@ Atualizado em 2026-12-12. Detalhes de cada sessão em [progresso.md](progresso.m
 | T23 | Concluída (PR #33) |
 | T25 | Concluída (PR #36) |
 | T26 | Concluída (PR #37) |
-| T27 | **Próxima** |
+| T27 | Concluída (PR #47) |
+| T32 | **Próxima** (antes da T28) |
 | T28 a T31 | Pendentes |
-| T24 | Pendente (depois da T31) |
+| T33 | Pendente (antes da T24) |
+| T24 | Pendente (depois da T33) |
+| T34 a T40 | Pendentes (depois da T24) |
 
 ## Definição de pronto (vale para todas as tarefas)
 
@@ -330,7 +335,7 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 - [x] Mostra como obter o token e usá-lo, com exemplos `curl` para criar um artista, criar um álbum, dar nota e usar os filtros.
 
 ### T24 – Roteiro de aceite e cobertura dos testes
-**Requisitos:** RNF06, "Como sei que funciona" · **Depende de:** todas, inclusive a E7 (T25 a T31)
+**Requisitos:** RNF06, "Como sei que funciona" · **Depende de:** T01 a T23, E7 (T25 a T31), T32 e T33
 
 - [ ] Roteiro manual executado com sucesso (com `curl` ou pelo Swagger):
   - Cadastrar um artista e alguns álbuns dele usando um token.
@@ -373,22 +378,22 @@ Hoje as regras da nota e do ano só existem no serializer, e pelo admin daria pa
 
 A regra da T15 vira uma função usada pelo serializer e pelo `AlbumAdmin.save_model`. Os testes fixam a hora com `mock.patch("django.utils.timezone.now")`.
 
-- [ ] Criar com nota pelo admin → `avaliado_em` recebe a hora atual.
-- [ ] Mudar a nota → `avaliado_em` recebe a hora nova.
-- [ ] Salvar sem mudar a nota → `avaliado_em` não muda.
-- [ ] Remover a nota → `avaliado_em` volta a `null`.
-- [ ] Os testes da T15 continuam passando.
+- [x] Criar com nota pelo admin → `avaliado_em` recebe a hora atual.
+- [x] Mudar a nota → `avaliado_em` recebe a hora nova.
+- [x] Salvar sem mudar a nota → `avaliado_em` não muda.
+- [x] Remover a nota → `avaliado_em` volta a `null`.
+- [x] Os testes da T15 continuam passando.
 
 ### T28 – API navegável com login por sessão
-**Requisitos:** RNF04, RNF09 · **Depende de:** T03, T08
+**Requisitos:** RNF04, RNF09 · **Depende de:** T03, T08, T32
 
-Adicionar `SessionAuthentication` em `REST_FRAMEWORK`, depois da `TokenAuthentication`, e `path("api-auth/", include("rest_framework.urls"))` em `setup/urls.py`.
+Adicionar `SessionAuthentication` em `REST_FRAMEWORK`, depois da `JWTAuthentication` (ou da `TokenAuthentication`, se a T32 estiver em espera), e `path("api-auth/", include("rest_framework.urls"))` em `setup/urls.py`.
 
 - [ ] Sem credencial → 401 nos endpoints existentes; os testes da T08 continuam passando.
 - [ ] `GET /api-auth/login/` → 200.
 - [ ] Logado por sessão, `GET /api/albuns/` com `Accept: text/html` → 200 em HTML.
 - [ ] Com `APIClient(enforce_csrf_checks=True)`, um `POST` por sessão sem CSRF → 403; com token, o CSRF não é exigido.
-- [ ] A ADR 0012 registra a mudança na autenticação.
+- [ ] Uma ADR registra o login por sessão.
 
 ### T29 – Schema OpenAPI com drf-spectacular
 **Requisitos:** RNF09 · **Depende de:** T22
@@ -397,7 +402,7 @@ Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTAL
 
 - [ ] `python manage.py spectacular --validate --file <arquivo temporário>` termina sem erros nem avisos.
 - [ ] Sem credencial → 401.
-- [ ] Com token → 200, com os paths de artistas, álbuns, `/api/artistas/{id}/albuns/` e `/api/token/`.
+- [ ] Com token → 200, com os paths de artistas, álbuns, `/api/artistas/{id}/albuns/`, `/api/token/` e `/api/token/refresh/`.
 - [ ] A lista de álbuns documenta os parâmetros `artista`, `sem_nota` (`true`/`false`), `genero` e `ordering`.
 - [ ] `/api/artistas/{id}/albuns/` aparece como lista paginada de álbuns, não de artistas.
 - [ ] `avaliado_em` aparece como `readOnly`.
@@ -409,8 +414,8 @@ Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTAL
 
 - [ ] Logado por sessão → 200 em HTML.
 - [ ] Sem credencial → 401.
-- [ ] O schema declara os esquemas de segurança `tokenAuth` e `cookieAuth`.
-- [ ] Conferido à mão: em "Authorize", com `Token <chave>`, o "Try it out" de `GET /api/albuns/?sem_nota=true` responde 200.
+- [ ] O schema declara os esquemas de segurança do JWT (`jwtAuth`) e da sessão (`cookieAuth`).
+- [ ] Conferido à mão: em "Authorize", com o token `access`, o "Try it out" de `GET /api/albuns/?sem_nota=true` responde 200.
 
 ### T31 – Documentar as interfaces de teste
 **Requisitos:** RNF03, RNF09 · **Depende de:** T25 a T30
@@ -418,6 +423,114 @@ Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTAL
 - [ ] O README tem uma seção "Testando pelo navegador": como entrar no admin, na API navegável (`/api-auth/login/`) e no Swagger (`/api/docs/`).
 - [ ] O CLAUDE.md lista as classes de autenticação globais, o `drf-spectacular` e as rotas novas.
 - [ ] O CHANGELOG registra a E7.
+
+---
+
+## E8 – Preparação para produção
+
+Vem das issues #38 a #44 do GitHub (a #45 corresponde às T29 e T30). A T32 é feita antes da T28, e a T33 antes da T24; o resto vem depois da T24.
+
+### T32 – Autenticação por JWT
+**Requisitos:** RNF04 · **Issue:** #40 · **Depende de:** T04, T08 · **Fazer antes da** T28
+
+Conferir primeiro se o `djangorestframework-simplejwt` suporta o Django 6.1. Se não suportar, a tarefa espera e a T28 segue com a `TokenAuthentication`. Se suportar: `JWTAuthentication` no lugar da `TokenAuthentication` em `REST_FRAMEWORK`, `/api/token/` passa a devolver o par de tokens, `/api/token/refresh/` renova o `access`, e o `rest_framework.authtoken` sai do `INSTALLED_APPS`.
+
+- [ ] `POST /api/token/` com credenciais válidas → 200 com `access` e `refresh`.
+- [ ] `POST /api/token/refresh/` com um `refresh` válido → 200 com um `access` novo.
+- [ ] Sem token, ou com token inválido ou expirado → 401.
+- [ ] `IsAuthenticated` continua sendo a permissão padrão.
+- [ ] Os testes que usavam `Token <chave>` passam com `Bearer <access>`.
+- [ ] Os exemplos `curl` do README usam JWT.
+- [ ] Uma ADR registra a troca e a validade escolhida para os tokens.
+
+### T33 – Busca por texto (`?search=`)
+**Requisitos:** RF16 · **Issue:** #41 · **Depende de:** T17, T20
+
+`SearchFilter` do DRF: `search_fields` com `titulo` e `artista__nome` nos álbuns e com `nome` nos artistas. O `AlbumViewSet` define os próprios `filter_backends`, então o `SearchFilter` precisa entrar lá também.
+
+- [ ] `/api/albuns/?search=computer` encontra "OK Computer".
+- [ ] `/api/albuns/?search=radiohead` encontra os álbuns do artista.
+- [ ] `/api/artistas/?search=radio` encontra "Radiohead".
+- [ ] A busca funciona junto com filtros, ordenação e paginação.
+- [ ] O README mostra um exemplo.
+
+### T34 – Trocar SQLite por PostgreSQL
+**Requisitos:** RNF02, RNF07, RF14 · **Issue:** #38 · **Depende de:** T24
+
+Driver `psycopg` com versão exata no `requirements.txt` e banco configurado por variáveis do `.env`. Dois comportamentos mudam com o banco:
+
+- No PostgreSQL, os nulos vêm primeiro na ordem decrescente: `?ordering=-nota` traria os álbuns sem nota no começo, contra a T20. Tratar no `AlbumOrderingFilter`.
+- `LOWER` e a comparação sem caixa podem tratar letras acentuadas, conforme o locale do banco. Conferir e rever a ADR 0009.
+
+Antes da troca, ver se há dados no `db.sqlite3` que precisem ser levados para o banco novo.
+
+- [ ] `migrate` roda em um banco PostgreSQL vazio, e a API funciona nele.
+- [ ] `?ordering=-nota` e `?ordering=-ano_lancamento` deixam os álbuns sem valor no fim; `nota` e `ano_lancamento` têm posição definida para os nulos e coberta por teste.
+- [ ] Todos os testes passam no PostgreSQL.
+- [ ] Nenhuma senha do banco aparece no código; o `.env.example` lista as variáveis.
+- [ ] O README explica como configurar o banco.
+- [ ] Uma ADR registra a troca, e a ADR 0009 é revista.
+
+### T35 – Cobertura mínima de 80%
+**Requisitos:** RNF10 · **Issue:** #42 · **Depende de:** T24
+
+Configurar o `coverage`, que já está no `requirements-dev.txt`, deixando migrações e testes fora da conta.
+
+- [ ] `coverage report` falha se a cobertura ficar abaixo de 80%.
+- [ ] A cobertura atual, sem migrações e testes, é de 80% ou mais.
+- [ ] As linhas sem teste foram revistas, e as importantes ganharam teste.
+- [ ] O README explica como gerar o relatório.
+
+### T36 – CI com GitHub Actions
+**Requisitos:** RNF11 · **Issue:** #43 · **Depende de:** T34, T35
+
+Workflow em `.github/workflows/` com um PostgreSQL de serviço, `ruff` e testes com cobertura. Decidir se o `ruff` também substitui o Black e atualizar a ADR 0004.
+
+- [ ] Todo push e todo pull request rodam o workflow.
+- [ ] O workflow falha se um teste, o `ruff` ou a cobertura mínima falhar.
+- [ ] A `main` está verde.
+- [ ] O README mostra o selo do CI.
+
+### T37 – Docker Compose
+**Requisitos:** RNF03 · **Issue:** #39 · **Depende de:** T34
+
+`Dockerfile`, `.dockerignore` e `docker-compose.yml` com a API e o PostgreSQL. Configurações lidas do `.env` e dados em um volume.
+
+- [ ] `docker compose up` sobe a API e o banco juntos.
+- [ ] Os dados continuam lá depois de `docker compose down` e `docker compose up`.
+- [ ] `python manage.py test` passa dentro do container.
+- [ ] O `.env` não vai para a imagem.
+- [ ] O README tem a seção "Como rodar com Docker".
+
+### T38 – Configuração de produção
+**Requisitos:** RNF03, RNF07 · **Issue:** #44 · **Depende de:** T34
+
+`DEBUG` e `ALLOWED_HOSTS` lidos do ambiente, servidor de produção (ex.: gunicorn) e arquivos estáticos do admin.
+
+- [ ] Sem a variável de `DEBUG`, ele fica desligado.
+- [ ] Com `DEBUG` desligado, a API responde pelo servidor de produção e o admin carrega com CSS.
+- [ ] `python manage.py check --deploy` foi rodado, e os avisos foram tratados ou justificados.
+
+### T39 – Usuário de demonstração só de leitura
+**Requisitos:** RF17, RNF04 · **Issue:** #44 · **Depende de:** T32
+
+Uma permissão global recusa métodos de escrita para usuários do grupo `demonstracao`. Um comando do `manage.py` cria o grupo, o usuário e os dados de exemplo.
+
+- [ ] Com o usuário de demonstração, `GET` nos endpoints de artistas e álbuns → 200.
+- [ ] Com ele, `POST`, `PUT`, `PATCH` e `DELETE` → 403, e nada muda no banco.
+- [ ] Ele consegue obter e renovar o token, mas não entra no admin.
+- [ ] Os outros usuários continuam podendo escrever, e sem credencial a resposta continua 401.
+- [ ] Rodar o comando duas vezes não duplica dados.
+
+### T40 – Publicar a API
+**Requisitos:** RNF03, RNF07, RF17 · **Issue:** #44 · **Depende de:** T36, T38, T39
+
+Pesquisar e escolher a hospedagem; a escolha vira uma ADR.
+
+- [ ] A API responde em uma URL pública com HTTPS.
+- [ ] `DEBUG` está desligado, e nenhum segredo está no repositório.
+- [ ] O usuário de demonstração funciona na URL pública.
+- [ ] O README tem o link e mostra como entrar com o usuário de demonstração.
 
 ---
 
@@ -430,8 +543,9 @@ E2: T09 → T10 → T11 → T12 → T13
 E3: T14 → T15
 E4: T16
 E5: T17 → T18 → T19 → T20 → T21 → T22
-E6: T23 → (E7) → T24
-E7: T25 → T26 → T27 → T28 → T29 → T30 → T31
+E6: T23 → (E7, T33) → T24
+E7: T25 → T26 → T27 → (T32) → T28 → T29 → T30 → T31
+E8: T32 (antes da T28), T33 (antes da T24), T34 → T35 → T36 → T37 → T38 → T39 → T40
 ```
 
 ## Matriz de rastreabilidade
@@ -451,14 +565,18 @@ E7: T25 → T26 → T27 → T28 → T29 → T30 → T31
 | RF11 | T17, T21 |
 | RF12 | T18, T21 |
 | RF13 | T19, T21 |
-| RF14 | T20, T21 |
+| RF14 | T20, T21, T34 |
 | RF15 | T22 |
+| RF16 | T33 |
+| RF17 | T39, T40 |
 | RNF01 | T01 |
-| RNF02 | T01 |
-| RNF03 | T01, T23, T31 |
-| RNF04 | T03, T04, T08, T10, T22, T28 |
+| RNF02 | T01, T34 |
+| RNF03 | T01, T23, T31, T37, T38, T40 |
+| RNF04 | T03, T04, T08, T10, T22, T28, T32, T39 |
 | RNF05 | T07, T11, T12, T13, T14, T26 |
 | RNF06 | T24 (e os testes de cada tarefa) |
-| RNF07 | T02, T23 |
+| RNF07 | T02, T23, T34, T38, T40 |
 | RNF08 | T03, T12 |
 | RNF09 | T25, T28, T29, T30, T31 |
+| RNF10 | T35 |
+| RNF11 | T36 |

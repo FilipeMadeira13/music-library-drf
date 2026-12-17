@@ -9,12 +9,22 @@ Mudanças fora de uma tarefa do backlog.
 
 ### Adicionado
 - Docs: épico E7 no BACKLOG (T25 a T31: admin, API navegável com login por sessão, schema OpenAPI e Swagger UI), o requisito RNF09 e as decisões "Login no navegador", "Documentação OpenAPI" e "Regras no admin". A T24 passa a vir depois da E7 (PR #34).
+- Docs: épico E8 no BACKLOG (T32 a T40: JWT, busca, PostgreSQL, cobertura mínima, CI, Docker, configuração de produção, usuário de demonstração e publicação), a partir das issues #38 a #44. Requisitos novos RF16, RF17, RNF10 e RNF11; RNF02, RNF03, RNF04 e RNF07 revistos; o deploy sai de "Fora do escopo".
 - Docs: ADR 0011, validadores de nota e ano no model: por que a nota usa `Min/MaxValueValidator` e o ano uma função, e o que o `ModelSerializer` herda deles (T26). A ADR 0010 passa a apontar para ela.
 
 ### Alterado
 - Rotas: `biblioteca/urls.py` passa `basename` explícito no `router.register` (`"artista"` e `"album"`). Os nomes das rotas (`artista-list`, `album-detail`) não mudam. CLAUDE.md registra o padrão (PR #29).
 - Docs: progresso.md ganha a sessão de 2026-12-10 (T22, T23 e E7). Este CHANGELOG move para os blocos das tarefas as entradas que tinham ficado em "Não lançado" (ADRs 0007 e 0009, pacote de testes, docs da T06 e da T10).
 - Docs: o "Estado atual" do README cita o admin (T25) e as regras de nota, ano e nome único aplicadas nele (T26); em "Regras de negócio", o CLAUDE.md diz que nota e ano ficam em `biblioteca/validators.py` e não devem ser repetidos no serializer (ADR 0011).
+
+## T27 – `avaliado_em` pelo admin – 2026-12-17
+
+### Adicionado
+- T27: `biblioteca/avaliacao.py` com `calcular_avaliado_em`, a regra da T15 em uma função só. `AlbumAdmin.save_model` a usa: dar ou mudar a nota pelo admin grava a hora, salvar sem mudar a nota mantém a data e remover a nota a limpa.
+- T27: testes `AvaliadoEmAdminTests` em `test_admin.py`.
+
+### Alterado
+- T27: `create` e `update` do `AlbumSerializer` passam a usar `calcular_avaliado_em`. As respostas da API não mudam.
 
 ## T26 – Validadores reutilizáveis de nota e ano – 2026-12-12
 

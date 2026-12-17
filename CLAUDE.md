@@ -1,10 +1,10 @@
 # CLAUDE.md
 
 API REST pessoal para catalogar álbuns de música, dar notas e organizá-los por artista.
-É um projeto de **aprendizado de Django REST Framework**, com um único usuário.
+É um projeto de **aprendizado de Django REST Framework** e de portfólio, com um único usuário (mais um de demonstração, só de leitura, na T39).
 
-- O que o sistema deve fazer: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) (RF01–RF15, RNF01–RNF09).
-- Como e em que ordem construir: [docs/BACKLOG.md](docs/BACKLOG.md) (tarefas T01–T31, com critérios de aceite).
+- O que o sistema deve fazer: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) (RF01–RF17, RNF01–RNF11).
+- Como e em que ordem construir: [docs/BACKLOG.md](docs/BACKLOG.md) (tarefas T01–T40, com critérios de aceite).
 - Decisões de arquitetura: [docs/decisoes/](docs/decisoes/). Mudanças: [CHANGELOG.md](CHANGELOG.md) (atualize ao fechar cada tarefa).
 - Onde paramos: [docs/progresso.md](docs/progresso.md). No início da sessão, rode `/iniciar-sessao` (lê os docs e ADRs, confere com o código e resume onde paramos, sem editar); ao encerrar, rode `/encerrar-sessao` (atualiza progresso, status no BACKLOG, CLAUDE.md e ADRs, e mostra o diff sem commitar).
 
@@ -12,12 +12,12 @@ Esses dois arquivos são a fonte da verdade. Se algo aqui conflitar com eles, va
 
 ## Como trabalhar neste projeto
 
-- **Uma tarefa do backlog por vez**, na ordem sugerida (E0 → E6). Antes de começar, leia os critérios de aceite (CA) da tarefa e as "Decisões tomadas" do backlog.
+- **Uma tarefa do backlog por vez**, na "Ordem sugerida" do backlog (não é a ordem dos números: a T32 vem antes da T28, e a T24 depois da E7 e da T33). Antes de começar, leia os critérios de aceite (CA) da tarefa e as "Decisões tomadas" do backlog.
 - **Não adiante tarefas futuras.** Ex.: em T06 não implemente a validação de T07 nem o 409 de T16.
 - Ao terminar, marque os CA cumpridos com `[x]` no `BACKLOG.md`.
 - Uma branch por tarefa (ex.: `t03-drf`), commit com prefixo da tarefa (ex.: `T03: configura o DRF`). Não faça commit nem push sem pedido.
 - Como o objetivo é aprender, explique de forma curta o *porquê* das escolhas de DRF (serializer vs. view, validação, filtros), sem esconder a lógica em abstrações desnecessárias.
-- Fique no escopo. **Fora do escopo:** recomendações, Last.fm/Spotify, faixas e playlists, múltiplos usuários, frontend/templates, deploy, histórico de notas.
+- Fique no escopo. **Fora do escopo:** recomendações, Last.fm/Spotify, faixas e playlists, bibliotecas de vários usuários, frontend/templates, histórico de notas. PostgreSQL, Docker, CI e deploy só nas tarefas da E8.
 
 ## Definição de pronto (toda tarefa)
 
@@ -28,7 +28,7 @@ Esses dois arquivos são a fonte da verdade. Se algo aqui conflitar com eles, va
 
 ## Stack e comandos
 
-- Python + Django 6.1 + DRF + django-filter + python-dotenv. Banco SQLite (`db.sqlite3`). Só roda localmente.
+- Python + Django 6.1 + DRF + django-filter + python-dotenv. Banco SQLite (`db.sqlite3`) até a T34, que troca por PostgreSQL. Por enquanto, só roda localmente.
 - Dependências fixadas em `requirements.txt`; adicione novas lá com versão exata.
 - Ferramentas só de desenvolvimento (stubs de tipagem para o editor, `coverage`) ficam em `requirements-dev.txt`, que inclui o `requirements.txt` (ADR 0003). Nunca gere o `requirements.txt` com `pip freeze`: ele puxaria essas ferramentas junto.
 - Formatação: Black com a configuração padrão (ADR 0004). Código novo segue esse estilo: aspas duplas, linhas de até 88 caracteres, vírgula no fim de listas quebradas.
@@ -73,7 +73,7 @@ Campos e constraints: BACKLOG T05 e T09. `avaliado_em` é somente leitura na API
 - **Nota e ano**: validadores em `biblioteca/validators.py`, ligados aos campos do model; o serializer e o admin os herdam (ADR 0011). Não repita essas regras no serializer.
 - **Nota**: número inteiro de 0 a 10, opcional (`null` = "quero ouvir"). Valores inválidos → `{"nota": ["A nota deve ser um número inteiro de 0 a 10."]}`. A API devolve a nota como número (`7`, ADR 0010).
 - **Ano de lançamento**: entre 1900 e o ano atual, calculado na hora no fuso local com `timezone.localdate().year` (nunca fixo, nem nos testes). Não use `timezone.now().year`: ele devolve o ano em UTC, que vira 3h antes da meia-noite local.
-- **`avaliado_em`**: recebe `timezone.now()` quando a nota é dada pela primeira vez ou muda de valor; não muda se a mesma nota for reenviada ou se o `PATCH` não tocar em `nota`; volta a `null` quando a nota é removida.
+- **`avaliado_em`**: recebe `timezone.now()` quando a nota é dada pela primeira vez ou muda de valor; não muda se a mesma nota for reenviada ou se o `PATCH` não tocar em `nota`; volta a `null` quando a nota é removida. A regra fica em `calcular_avaliado_em` (`biblioteca/avaliacao.py`), usada pelo serializer e pelo `AlbumAdmin.save_model`.
 - **Proteção do artista**: apagar artista com álbuns → **409** com `{"detail": "Artista possui álbuns e não pode ser apagado."}` (tratar `ProtectedError` no `destroy`).
 
 ## Consulta de álbuns
