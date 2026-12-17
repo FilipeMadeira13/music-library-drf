@@ -2,7 +2,7 @@
 
 API REST em Django + Django REST Framework para cadastrar álbuns, dar notas e organizá-los por artista.
 
-> Estado atual: DRF configurado (autenticação por token, paginação, filtros; `pt-br`, fuso `America/Fortaleza`), endpoint `POST /api/token/` para obter o token, CRUD de `/api/artistas/` (nome obrigatório e único sem diferenciar maiúsculas; artista com álbuns não pode ser apagado) e CRUD de `/api/albuns/` (artista enviado como id; ano de lançamento entre 1900 e o ano atual; título único por artista e ano; nota inteira de 0 a 10, opcional; `avaliado_em` somente leitura, preenchido quando a nota é dada ou muda). A lista de álbuns pode ser filtrada por artista (`?artista=<id>`), por ter ou não nota (`?sem_nota=true` ou `false`) e por gênero (`?genero=rock`), e ordenada por nota, ano ou título (`?ordering=-nota`). `/api/artistas/<id>/albuns/` lista os álbuns de um artista. O admin do Django (`/admin/`) lista, busca e edita artistas e álbuns, com as mesmas regras de nota, ano, nome único e `avaliado_em` da API. A API também abre no navegador (API navegável), com login por sessão em `/api-auth/login/`.
+> Estado atual: DRF configurado (autenticação por token, paginação, filtros; `pt-br`, fuso `America/Fortaleza`), endpoint `POST /api/token/` para obter o token, CRUD de `/api/artistas/` (nome obrigatório e único sem diferenciar maiúsculas; artista com álbuns não pode ser apagado) e CRUD de `/api/albuns/` (artista enviado como id; ano de lançamento entre 1900 e o ano atual; título único por artista e ano; nota inteira de 0 a 10, opcional; `avaliado_em` somente leitura, preenchido quando a nota é dada ou muda). A lista de álbuns pode ser filtrada por artista (`?artista=<id>`), por ter ou não nota (`?sem_nota=true` ou `false`) e por gênero (`?genero=rock`), e ordenada por nota, ano ou título (`?ordering=-nota`). `/api/artistas/<id>/albuns/` lista os álbuns de um artista. O admin do Django (`/admin/`) lista, busca e edita artistas e álbuns, com as mesmas regras de nota, ano, nome único e `avaliado_em` da API. A API também abre no navegador (API navegável), com login por sessão em `/api-auth/login/`. O schema OpenAPI fica em `/api/schema/` e também exige autenticação.
 
 ## Requisitos
 
@@ -136,7 +136,7 @@ python manage.py test biblioteca.tests.test_api   # um arquivo só
 |---|---|
 | `setup/` | Configuração do projeto Django (settings, urls, wsgi/asgi) |
 | `biblioteca/` | App com os modelos e a API |
-| `biblioteca/tests/` | Testes, um arquivo por assunto (models, login, sessão, API, paginação, admin) |
+| `biblioteca/tests/` | Testes, um arquivo por assunto (models, login, sessão, schema, API, paginação, admin) |
 | `docs/REQUIREMENTS.md` | Requisitos funcionais |
 | `docs/BACKLOG.md` | Tarefas, decisões e critérios de aceite |
 | `docs/decisoes/` | Registros de decisões de arquitetura |

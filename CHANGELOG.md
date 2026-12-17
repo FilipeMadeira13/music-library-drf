@@ -17,6 +17,13 @@ Mudanças fora de uma tarefa do backlog.
 - Docs: progresso.md ganha a sessão de 2026-12-10 (T22, T23 e E7). Este CHANGELOG move para os blocos das tarefas as entradas que tinham ficado em "Não lançado" (ADRs 0007 e 0009, pacote de testes, docs da T06 e da T10).
 - Docs: o "Estado atual" do README cita o admin (T25) e as regras de nota, ano e nome único aplicadas nele (T26); em "Regras de negócio", o CLAUDE.md diz que nota e ano ficam em `biblioteca/validators.py` e não devem ser repetidos no serializer (ADR 0011).
 
+## T29 – Schema OpenAPI – 2026-12-17
+
+### Adicionado
+- T29: `drf-spectacular` 0.30.0 e suas dependências no `requirements.txt`, e o schema OpenAPI em `/api/schema/` (YAML, ou JSON com `?format=json`), que exige autenticação. O pacote declara suporte até o Django 6.0; no 6.1, o schema foi validado pelos testes.
+- T29: `extend_schema` nas views, só para a documentação: `/api/artistas/{id}/albuns/` aparece como lista paginada de álbuns, `sem_nota` como texto (`true` ou `false`) e `ordering` com os campos aceitos.
+- T29: testes `ComandoSpectacularTests` (falha com qualquer aviso) e `SchemaApiTests` em `test_schema.py`.
+
 ## T28 – API navegável com login por sessão – 2026-12-17
 
 ### Adicionado
