@@ -57,8 +57,8 @@ Atualizado em 2026-12-17. Detalhes de cada sessão em [progresso.md](progresso.m
 | T23 | Concluída (PR #33) |
 | T25 | Concluída (PR #36) |
 | T26 | Concluída (PR #37) |
-| T27 | **Próxima** |
-| T32 | Pendente (antes da T28) |
+| T27 | Concluída (sem PR ainda) |
+| T32 | **Próxima** (antes da T28) |
 | T28 a T31 | Pendentes |
 | T33 | Pendente (antes da T24) |
 | T24 | Pendente (depois da T33) |
@@ -378,11 +378,11 @@ Hoje as regras da nota e do ano só existem no serializer, e pelo admin daria pa
 
 A regra da T15 vira uma função usada pelo serializer e pelo `AlbumAdmin.save_model`. Os testes fixam a hora com `mock.patch("django.utils.timezone.now")`.
 
-- [ ] Criar com nota pelo admin → `avaliado_em` recebe a hora atual.
-- [ ] Mudar a nota → `avaliado_em` recebe a hora nova.
-- [ ] Salvar sem mudar a nota → `avaliado_em` não muda.
-- [ ] Remover a nota → `avaliado_em` volta a `null`.
-- [ ] Os testes da T15 continuam passando.
+- [x] Criar com nota pelo admin → `avaliado_em` recebe a hora atual.
+- [x] Mudar a nota → `avaliado_em` recebe a hora nova.
+- [x] Salvar sem mudar a nota → `avaliado_em` não muda.
+- [x] Remover a nota → `avaliado_em` volta a `null`.
+- [x] Os testes da T15 continuam passando.
 
 ### T28 – API navegável com login por sessão
 **Requisitos:** RNF04, RNF09 · **Depende de:** T03, T08, T32

@@ -73,7 +73,7 @@ Campos e constraints: BACKLOG T05 e T09. `avaliado_em` é somente leitura na API
 - **Nota e ano**: validadores em `biblioteca/validators.py`, ligados aos campos do model; o serializer e o admin os herdam (ADR 0011). Não repita essas regras no serializer.
 - **Nota**: número inteiro de 0 a 10, opcional (`null` = "quero ouvir"). Valores inválidos → `{"nota": ["A nota deve ser um número inteiro de 0 a 10."]}`. A API devolve a nota como número (`7`, ADR 0010).
 - **Ano de lançamento**: entre 1900 e o ano atual, calculado na hora no fuso local com `timezone.localdate().year` (nunca fixo, nem nos testes). Não use `timezone.now().year`: ele devolve o ano em UTC, que vira 3h antes da meia-noite local.
-- **`avaliado_em`**: recebe `timezone.now()` quando a nota é dada pela primeira vez ou muda de valor; não muda se a mesma nota for reenviada ou se o `PATCH` não tocar em `nota`; volta a `null` quando a nota é removida.
+- **`avaliado_em`**: recebe `timezone.now()` quando a nota é dada pela primeira vez ou muda de valor; não muda se a mesma nota for reenviada ou se o `PATCH` não tocar em `nota`; volta a `null` quando a nota é removida. A regra fica em `calcular_avaliado_em` (`biblioteca/avaliacao.py`), usada pelo serializer e pelo `AlbumAdmin.save_model`.
 - **Proteção do artista**: apagar artista com álbuns → **409** com `{"detail": "Artista possui álbuns e não pode ser apagado."}` (tratar `ProtectedError` no `destroy`).
 
 ## Consulta de álbuns
