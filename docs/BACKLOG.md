@@ -53,7 +53,7 @@ Atualizado em 2026-12-12. Detalhes de cada sessão em [progresso.md](progresso.m
 | T21 | Concluída (PR #30) |
 | T22 | Concluída (PR #31) |
 | T23 | Concluída (PR #33) |
-| T25 | Concluída (falta o PR) |
+| T25 | Concluída (PR #36) |
 | T26 | Concluída (PR #37) |
 | T27 | **Próxima** |
 | T28 a T31 | Pendentes |
@@ -388,7 +388,7 @@ Adicionar `SessionAuthentication` em `REST_FRAMEWORK`, depois da `TokenAuthentic
 - [ ] `GET /api-auth/login/` → 200.
 - [ ] Logado por sessão, `GET /api/albuns/` com `Accept: text/html` → 200 em HTML.
 - [ ] Com `APIClient(enforce_csrf_checks=True)`, um `POST` por sessão sem CSRF → 403; com token, o CSRF não é exigido.
-- [ ] A ADR 0011 registra a mudança na autenticação.
+- [ ] A ADR 0012 registra a mudança na autenticação.
 
 ### T29 – Schema OpenAPI com drf-spectacular
 **Requisitos:** RNF09 · **Depende de:** T22

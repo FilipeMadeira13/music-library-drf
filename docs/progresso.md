@@ -3,21 +3,18 @@
 Diário curto das sessões: o que foi feito, onde paramos e o que vem depois.
 Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill `/encerrar-sessao` faz isso.
 
-## 2026-12-10
+## 2026-12-12
 
 ### Feito
-- `70a4977` Docs: progresso da sessão de 2026-12-09 (entrou junto com a T22).
-- **T22 – Álbuns de um artista** concluída (PR #31, merge `66faa68`).
-  - `2e78ab4` T22: lista os álbuns de um artista — `@action(detail=True)` `albuns` no `ArtistaViewSet` (rota `artista-albuns`) e testes `AlbunsDoArtistaTests`. Fecha a E5.
-  - `48c9db3` Status no BACKLOG aponta os PRs #30 (T21) e #31 (T22) (PR #32, merge `09a464b`).
-- **T23 – README** concluída (PR #33, merge `54eb8f2`).
-  - `f418c8a` T23: README com exemplos `curl` da API, conferidos contra o `manage.py testserver`.
-  - `53ff2e3` T23: status no BACKLOG aponta o PR #33.
-- **Backlog da E7** (PR #34, merge `c93bde6`).
-  - `3184857` Backlog: E7 com admin, API navegável e Swagger — tarefas T25 a T31, requisito RNF09 e três decisões novas ("Login no navegador", "Documentação OpenAPI", "Regras no admin"). A T24 passa a depender da E7.
-- Esta entrada e a limpeza do "Não lançado" do CHANGELOG foram escritas em 2026-12-11, na branch `docs-progresso-changelog`.
+- **T26 – Validadores reutilizáveis de nota e ano** concluída (PR #37, merge `cf5275f`).
+  - `94e2ac7` T26: validadores reutilizáveis de nota e ano. Cria `biblioteca/validators.py` com `VALIDADORES_NOTA` (`Min/MaxValueValidator` de 0 a 10) e `validar_ano_lancamento` (de 1900 ao ano atual, por `timezone.localdate().year`) e os liga a `Album.nota` e `Album.ano_lancamento`. A migração `0007` não gera SQL. O `AlbumSerializer` perde o `validate_ano_lancamento` e os limites fixos da nota, que agora herda do model; as respostas da API não mudam. Testes novos: `AlbumValidadoresTests` (`full_clean()`) e a nota 11 no formulário do admin.
+  - O mesmo commit traz a ADR 0011 (por que a nota usa `Min/MaxValueValidator` e o ano usa uma função), a ADR 0010 apontando para ela, o README ("Estado atual" cita o admin) e o CLAUDE.md (regras de nota e ano ficam em `validators.py` e não são repetidas no serializer). Essas mudanças nos docs vieram do `/sincronizar-docs`.
+  - `4f72044` T26: status no BACKLOG aponta o PR #37.
+- Esta entrada foi commitada em 2026-12-17, na branch `docs-progresso-t26`, junto com correções no BACKLOG (PR da T25, número da ADR da T28) e no CLAUDE.md (intervalos de tarefas e RNFs).
 
 ### Anteriores
+- **2026-12-11** – Escrita em `c390e40` (PR #35, merge `036425a`): progresso de 2026-12-10 e limpeza do CHANGELOG. T25: `8600f4a` `.gitignore` ignora `.vscode/` e `1cd1981` registra `Artista` e `Album` no admin (PR #36, merge `fc1996a`). Não houve entrada própria no progresso.
+- **2026-12-10** – `70a4977` progresso de 2026-12-09. T22: `2e78ab4` álbuns de um artista e `48c9db3` status (PRs #31 e #32, merges `66faa68` e `09a464b`). T23: `f418c8a` README com `curl` e `53ff2e3` status (PR #33, merge `54eb8f2`). E7 no backlog: `3184857` (PR #34, merge `c93bde6`).
 - **2026-12-09** – Rotas com `basename` explícito: `c1e6567` e `561fe81` progresso (PR #29, merge `0b0143d`). T21: `aad3ad4` filtros e ordenação combinados e `1ad4be1` status (PR #30, merge `ebcd1d4`).
 - **2026-12-08** – T14: `41bae90` nota inteira de 0 a 10 e `7976df6` status (PR #21, merge `b921a02`); ADR 0010. T15: `a3b7a88` `avaliado_em` e `2a6886b` status (PR #22, merge `f80c262`). T16: `50f24ce` 409 ao apagar artista com álbuns, `ee1d0ec` Black no models.py e `a96f7bb` progresso (PR #23, merge `cb17796`). T17: `56e6134` e `a01707a` (PR #24, merge `2f05df3`). T18: `e6db15e` e `a605e1b` (PR #25, merge `991079c`). T19: `b960621` e `100bc19` (PR #26, merge `fcb9ed2`). T20: `fb6c1a4` e `86c0d0e` (PR #27, merge `abf017d`); `05da7de` desempate por `pk` e ADR 0006 revisada (PR #28, merge `16c9e17`).
 - **2026-12-07** – `bbdcf19` docstrings nos testes e progresso (PR #16, merge `77a4b03`). T11: `bb33249` testes dos campos obrigatórios e `384573c` status (PR #17, merge `2a33118`). T12: `0f95a97` valida o ano de lançamento e `38f4068` status (PR #18, merge `6a79865`). T13: `a45e4d8` título único por artista e ano e `3a71139` status (PR #19, merge `11290ed`); ADR 0008. `33e46c2` progresso e ADR 0009 e `bfa97b8` progresso aponta o PR (PR #20, merge `e4b8130`).
@@ -30,18 +27,20 @@ Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill
 - **2026-11-26** – T01: `d768eac` first commit; `128e7df` `SECRET_KEY` no `.env` e README. T02: `864ae6a` lê `DJANGO_SECRET_KEY` do ambiente (PR #1, merge `7e9b12f`).
 
 ### Onde paramos
-- PRs até o #34 mergeados; `main` local e `origin/main` em `c93bde6`. As branches locais já mergeadas foram apagadas.
-- `python manage.py test`: 98 testes, OK (rodado em 2026-12-11). Migrações até a `0006`; a T22 e a T23 não criaram nenhuma.
-- E0 a E5 concluídas; da E6, a T23 está feita e a T24 ficou para depois da E7.
-- `biblioteca/admin.py` ainda não registra nenhum model.
-- `avaliado_em` só é preenchido pela API: mudar a nota direto no ORM (ou pelo admin, até a T27) não atualiza o campo.
+- PRs até o #37 mergeados; `origin/main` em `cf5275f`. A `main` local está em `fc1996a` (falta `git pull`), e a branch atual é a `t26-validadores`, já mergeada. As branches locais `t25-admin` e `docs-progresso-changelog` também já foram mergeadas.
+- `python manage.py test`: 109 testes, OK (rodado no fechamento). Migrações até a `0007`.
+- E0 a E5 concluídas. Da E6, a T23 está feita e a T24 fica para depois da E7. Da E7, a T25 e a T26 estão feitas.
+- `avaliado_em` continua sendo preenchido só pela API: salvar pelo admin não atualiza o campo até a T27.
+- Um ano negativo responde com duas mensagens em `ano_lancamento`: a do validador e a padrão do DRF (ADR 0011). Nenhum CA cobre esse caso.
+- Nesta máquina, o `git push`/`fetch` por SSH falha no Claude Code, porque a chave pede senha. Os pushes da sessão foram feitos por HTTPS com o token do `gh`, sem mudar o remote.
 - `?ordering=nome` nos artistas ainda diferencia a caixa (limitação aceita na ADR 0005).
-- O Black não está instalado no `.venv` (só na extensão do VS Code, ADR 0004): o limite de 88 caracteres é conferido à mão.
+- O Black não está instalado no `.venv` (ADR 0004): o limite de 88 caracteres é conferido à mão. `test_login.py:15` tem 89 caracteres (anterior à T26).
 
 ### Próximos passos
-1. Commitar esta correção dos docs (branch `docs-progresso-changelog`).
-2. **T25 – Registrar `Artista` e `Album` no admin**: branch `t25-admin`. CA: lista e tela de adição dos dois models → 200 com superusuário logado; `avaliado_em` só para leitura; nome duplicado em outra caixa → erro "Já existe um artista com esse nome." no formulário; apagar artista com álbuns é bloqueado; testes com `TestCase` e `client.force_login`.
-3. Depois: T26 a T31 (E7) e, por fim, a T24.
+1. Commitar este fechamento e atualizar a `main` local (`git checkout main && git pull`).
+2. **T27 – Preencher `avaliado_em` pelo admin**: branch `t27-avaliado-em-admin`. A regra da T15 vira uma função usada pelo serializer e pelo `AlbumAdmin.save_model`. CA: criar com nota pelo admin → hora atual; mudar a nota → hora nova; salvar sem mudar a nota → não muda; remover a nota → `null`; testes da T15 continuam passando (hora fixada com `mock.patch("django.utils.timezone.now")`).
+3. Depois: T28 a T31 (E7) e, por fim, a T24.
+4. Opcional: apagar as branches locais já mergeadas (`t25-admin`, `t26-validadores`, `docs-progresso-changelog`).
 
 ### Dúvidas em aberto
 - **Testes da T03:** aprovado escrever um teste de configuração; ainda não foi escrito.
