@@ -18,7 +18,7 @@ Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill
 - **T29 – Schema OpenAPI** concluída (PR #49, merge `5d820fb`).
   - `78f9861` T29: `drf-spectacular` 0.30.0, schema em `/api/schema/` com autenticação, `extend_schema` para corrigir `/api/artistas/{id}/albuns/`, `sem_nota` e `ordering`, e testes em `test_schema.py`.
   - `082ed1f` T29: status no BACKLOG.
-- Sem commit: esta entrada, a ADR 0013 (por que usar o `drf-spectacular` no Django 6.1) e a linha dela no CHANGELOG.
+- Esta entrada foi commitada em 2026-12-18, na branch `docs-progresso-t29`, junto com a ADR 0013 (por que usar o `drf-spectacular` no Django 6.1), as linhas dela no CHANGELOG e a sincronização do CLAUDE.md (`/sincronizar-docs`).
 
 ### Anteriores
 - **2026-12-12** – T26: `94e2ac7` validadores reutilizáveis de nota e ano e `4f72044` status (PR #37, merge `cf5275f`); ADR 0011.
