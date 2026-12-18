@@ -11,10 +11,12 @@ Mudanças fora de uma tarefa do backlog.
 - Docs: épico E7 no BACKLOG (T25 a T31: admin, API navegável com login por sessão, schema OpenAPI e Swagger UI), o requisito RNF09 e as decisões "Login no navegador", "Documentação OpenAPI" e "Regras no admin". A T24 passa a vir depois da E7 (PR #34).
 - Docs: épico E8 no BACKLOG (T32 a T40: JWT, busca, PostgreSQL, cobertura mínima, CI, Docker, configuração de produção, usuário de demonstração e publicação), a partir das issues #38 a #44. Requisitos novos RF16, RF17, RNF10 e RNF11; RNF02, RNF03, RNF04 e RNF07 revistos; o deploy sai de "Fora do escopo".
 - Docs: ADR 0011, validadores de nota e ano no model: por que a nota usa `Min/MaxValueValidator` e o ano uma função, e o que o `ModelSerializer` herda deles (T26). A ADR 0010 passa a apontar para ela.
+- Docs: seção "Modo de trabalho" no CLAUDE.md: o Claude dá dicas e revisa em vez de escrever a solução, e só escreve código completo quando o usuário pede "pode escrever".
 
 ### Alterado
 - Rotas: `biblioteca/urls.py` passa `basename` explícito no `router.register` (`"artista"` e `"album"`). Os nomes das rotas (`artista-list`, `album-detail`) não mudam. CLAUDE.md registra o padrão (PR #29).
 - Docs: progresso.md ganha a sessão de 2026-12-10 (T22, T23 e E7). Este CHANGELOG move para os blocos das tarefas as entradas que tinham ficado em "Não lançado" (ADRs 0007 e 0009, pacote de testes, docs da T06 e da T10).
+- Docs: o CLAUDE.md passa a ter, em "Convenções", que o schema exige autenticação (`SERVE_PERMISSIONS`) e que uma view com resposta diferente do `serializer_class` precisa de `extend_schema` e de teste em `test_schema.py` (ADR 0013). Em "Testes", inclui os testes por sessão e os do admin (`TestCase` com `force_login`).
 - Docs: o "Estado atual" do README cita o admin (T25) e as regras de nota, ano e nome único aplicadas nele (T26); em "Regras de negócio", o CLAUDE.md diz que nota e ano ficam em `biblioteca/validators.py` e não devem ser repetidos no serializer (ADR 0011).
 
 ## T29 – Schema OpenAPI – 2026-12-17
@@ -23,6 +25,7 @@ Mudanças fora de uma tarefa do backlog.
 - T29: `drf-spectacular` 0.30.0 e suas dependências no `requirements.txt`, e o schema OpenAPI em `/api/schema/` (YAML, ou JSON com `?format=json`), que exige autenticação. O pacote declara suporte até o Django 6.0; no 6.1, o schema foi validado pelos testes.
 - T29: `extend_schema` nas views, só para a documentação: `/api/artistas/{id}/albuns/` aparece como lista paginada de álbuns, `sem_nota` como texto (`true` ou `false`) e `ordering` com os campos aceitos.
 - T29: testes `ComandoSpectacularTests` (falha com qualquer aviso) e `SchemaApiTests` em `test_schema.py`.
+- T29: ADR 0013, por que usar o `drf-spectacular` no Django 6.1 sem suporte declarado.
 
 ## T28 – API navegável com login por sessão – 2026-12-17
 
