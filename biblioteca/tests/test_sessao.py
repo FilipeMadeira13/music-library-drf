@@ -95,3 +95,29 @@ class CsrfTests(APITestCase):
         resposta = self.client.post(self.url, {"nome": "Rush"}, format="json")
 
         self.assertEqual(resposta.status_code, status.HTTP_201_CREATED)
+
+
+class SwaggerUITests(APITestCase):
+    """T30: Swagger UI em /api/docs/."""
+
+    def setUp(self) -> None:
+        self.user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        self.url = reverse("swagger_ui")
+
+    def test_logado_por_sessao_abre_o_swagger_em_html(self):
+        """Com sessão, /api/docs/ responde 200 em HTML ligado ao schema da API."""
+        self.client.force_login(self.user)
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertTrue(resposta["Content-Type"].startswith("text/html"))
+        self.assertContains(resposta, reverse("schema"))
+
+    def test_sem_credencial_retorna_401(self):
+        """Sem credencial, /api/docs/ responde 401 pedindo token."""
+        resposta = self.client.get(self.url)
+
+        self.assertEqual(resposta.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(resposta["WWW-Authenticate"], "Token")

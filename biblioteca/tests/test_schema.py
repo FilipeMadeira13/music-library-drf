@@ -108,3 +108,9 @@ class SchemaApiTests(APITestCase):
         album = self.obter_schema()["components"]["schemas"]["Album"]
 
         self.assertIs(album["properties"]["avaliado_em"]["readOnly"], True)
+
+    def test_declara_token_e_sessao_como_seguranca(self):
+        """O schema declara a autenticação por token e por sessão."""
+        esquemas = self.obter_schema()["components"]["securitySchemes"]
+
+        self.assertEqual(set(esquemas), {"tokenAuth", "cookieAuth"})
