@@ -59,6 +59,7 @@ python manage.py spectacular --validate --file /tmp/schema.yaml   # valida o sch
 - **Português sem acento** em URLs, nomes de campos, parâmetros e nomes de models: `artistas`, `albuns`, `ano_lancamento`, `avaliado_em`, `sem_nota`. Mensagens de erro ao usuário em português com acento.
 - Segredos só por variável de ambiente (`DJANGO_SECRET_KEY`, carregada do `.env`). Nunca escreva chaves no código; `.env` e `db.sqlite3` não vão para o git.
 - Configuração global do DRF (`REST_FRAMEWORK` em `settings.py`): `TokenAuthentication` e depois `SessionAuthentication` (nessa ordem, para o 401 não virar 403; ADR 0012), `IsAuthenticated`, `PageNumberPagination` com `PAGE_SIZE = 20`, `DjangoFilterBackend` e `OrderingFilter`. Não sobrescreva isso por view sem motivo.
+- Schema (`drf-spectacular`): `SERVE_PERMISSIONS` exige autenticação nas rotas de documentação. Se a resposta de uma view não for a do `serializer_class` (ex.: uma `@action`), corrija com `extend_schema` e teste o conteúdo em `test_schema.py` (ADR 0013).
 - Localização: `LANGUAGE_CODE = "pt-br"`, `TIME_ZONE = "America/Fortaleza"`, `USE_TZ = True` (RNF08). As mensagens padrão do Django/DRF saem em português (ex.: `"Este campo é obrigatório."`); testes que conferem essas mensagens devem esperar o texto em português.
 - `INSTALLED_APPS` deve conter `rest_framework`, `rest_framework.authtoken` (caminho completo), `django_filters`, `drf_spectacular` e `biblioteca.apps.BibliotecaConfig`.
 - `.env` carregado por `python-dotenv`; `DJANGO_SECRET_KEY` ausente ou vazia → `ImproperlyConfigured` (ADR 0001).
@@ -83,8 +84,15 @@ Filtros e ordenação: BACKLOG T17–T22 (um `AlbumFilter` do django-filter; `?a
 
 ## Testes
 
-- No pacote `biblioteca/tests/`, um arquivo por assunto: `test_models.py`, `test_login.py`, `test_sessao.py`, `test_schema.py`, `test_api.py`, `test_paginacao.py`, `test_admin.py`. Arquivos novos devem começar com `test` para o Django encontrá-los. Testes de endpoint usam `APITestCase` com autenticação por token; testes só de model/ORM usam `TestCase`.
+- No pacote `biblioteca/tests/`, um arquivo por assunto: `test_models.py`, `test_login.py`, `test_sessao.py`, `test_schema.py`, `test_api.py`, `test_paginacao.py`, `test_admin.py`. Arquivos novos devem começar com `test` para o Django encontrá-los. Testes de endpoint usam `APITestCase` com autenticação por token (os de login por sessão ficam em `test_sessao.py`); testes do admin usam `TestCase` com `client.force_login`; testes só de model/ORM usam `TestCase`.
 - Toda classe e todo método de teste têm uma docstring curta, em português, dizendo o que é verificado.
 - Para `avaliado_em`, fixe a hora com `unittest.mock.patch("django.utils.timezone.now")`.
   Para o patch funcionar, o código precisa chamar `timezone.now()` (com `from django.utils import timezone`), nunca `from django.utils.timezone import now`.
 - Teste os casos de borda listados nos CA (ex.: notas `7.5`, `11`, `-1`, `10.5`, `"abc"`; anos 1899, 1900, ano atual e ano atual + 1).
+
+## Modo de trabalho
+
+- Estou aprendendo: não escreva a solução antes de eu tentar.
+- Quando eu pedir ajuda, dê primeiro uma dica ou faça uma pergunta.
+- Revise meu código apontando o problema e o motivo; eu faço a correção.
+- Só escreva código completo se eu pedir "pode escrever".
