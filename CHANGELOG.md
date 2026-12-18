@@ -19,6 +19,13 @@ Mudanças fora de uma tarefa do backlog.
 - Docs: o CLAUDE.md passa a ter, em "Convenções", que o schema exige autenticação (`SERVE_PERMISSIONS`) e que uma view com resposta diferente do `serializer_class` precisa de `extend_schema` e de teste em `test_schema.py` (ADR 0013). Em "Testes", inclui os testes por sessão e os do admin (`TestCase` com `force_login`).
 - Docs: o "Estado atual" do README cita o admin (T25) e as regras de nota, ano e nome único aplicadas nele (T26); em "Regras de negócio", o CLAUDE.md diz que nota e ano ficam em `biblioteca/validators.py` e não devem ser repetidos no serializer (ADR 0011).
 
+## T30 – Swagger UI – 2026-12-18
+
+### Adicionado
+- T30: Swagger UI em `/api/docs/` (`SpectacularSwaggerView`, rota `swagger_ui`), ligado ao schema de `/api/schema/`. Como o schema, exige autenticação (`SERVE_PERMISSIONS`): sem credencial, responde 401.
+- T30: teste `SwaggerUITests` em `test_sessao.py` (200 em HTML com sessão, 401 sem credencial) e teste dos esquemas de segurança `tokenAuth` e `cookieAuth` em `test_schema.py`.
+- T30: conferido à mão o "Authorize" com `Token <chave>` e o "Try it out" de `GET /api/albuns/?sem_nota=true` (200).
+
 ## T29 – Schema OpenAPI – 2026-12-17
 
 ### Adicionado

@@ -29,7 +29,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-17. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-18. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -60,8 +60,8 @@ Atualizado em 2026-12-17. Detalhes de cada sessão em [progresso.md](progresso.m
 | T27 | Concluída (PR #47) |
 | T28 | Concluída (PR #48) |
 | T29 | Concluída (PR #49) |
-| T30 | **Próxima** |
-| T31 | Pendente |
+| T30 | Concluída |
+| T31 | **Próxima** |
 | T32 | Em espera: o `simplejwt` ainda não suporta o Django 6.1 |
 | T33 | Pendente (antes da T24) |
 | T24 | Pendente (depois da T33) |
@@ -415,10 +415,10 @@ Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTAL
 
 `SpectacularSwaggerView` em `/api/docs/`.
 
-- [ ] Logado por sessão → 200 em HTML.
-- [ ] Sem credencial → 401.
-- [ ] O schema declara os esquemas de segurança do token (`tokenAuth`) e da sessão (`cookieAuth`).
-- [ ] Conferido à mão: em "Authorize", com `Token <chave>`, o "Try it out" de `GET /api/albuns/?sem_nota=true` responde 200.
+- [x] Logado por sessão → 200 em HTML.
+- [x] Sem credencial → 401.
+- [x] O schema declara os esquemas de segurança do token (`tokenAuth`) e da sessão (`cookieAuth`).
+- [x] Conferido à mão: em "Authorize", com `Token <chave>`, o "Try it out" de `GET /api/albuns/?sem_nota=true` responde 200.
 
 ### T31 – Documentar as interfaces de teste
 **Requisitos:** RNF03, RNF09 · **Depende de:** T25 a T30
