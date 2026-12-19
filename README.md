@@ -2,7 +2,10 @@
 
 API REST em Django + Django REST Framework para cadastrar álbuns, dar notas e organizá-los por artista.
 
-> Estado atual: DRF configurado (autenticação por token, paginação, filtros; `pt-br`, fuso `America/Fortaleza`), endpoint `POST /api/token/` para obter o token, CRUD de `/api/artistas/` (nome obrigatório e único sem diferenciar maiúsculas; artista com álbuns não pode ser apagado) e CRUD de `/api/albuns/` (artista enviado como id; ano de lançamento entre 1900 e o ano atual; título único por artista e ano; nota inteira de 0 a 10, opcional; `avaliado_em` somente leitura, preenchido quando a nota é dada ou muda). A lista de álbuns pode ser filtrada por artista (`?artista=<id>`), por ter ou não nota (`?sem_nota=true` ou `false`) e por gênero (`?genero=rock`), e ordenada por nota, ano ou título (`?ordering=-nota`). `/api/artistas/<id>/albuns/` lista os álbuns de um artista. O admin do Django (`/admin/`) lista, busca e edita artistas e álbuns, com as mesmas regras de nota, ano, nome único e `avaliado_em` da API. A API também abre no navegador (API navegável), com login por sessão em `/api-auth/login/`. O schema OpenAPI fica em `/api/schema/` e também exige autenticação.
+> Estado atual: CRUD de artistas e álbuns em `/api/`, com autenticação por token, notas de 0 a 10 e a data da avaliação.
+> A lista de álbuns pode ser filtrada (artista, sem nota, gênero), ordenada e paginada (veja "Regras").
+> Também dá para usar pelo navegador: admin do Django, API navegável e Swagger UI em `/api/docs/` (veja "Testando pelo navegador").
+> Roda localmente, com SQLite.
 
 ## Requisitos
 
@@ -35,7 +38,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-O admin fica em http://127.0.0.1:8000/admin/.
+O admin fica em http://127.0.0.1:8000/admin/. Para usar a API pelo navegador (admin, API navegável e Swagger), veja "Testando pelo navegador".
 
 ## Como usar
 
@@ -122,6 +125,30 @@ As listas são paginadas de 20 em 20: a resposta traz `count`, `next`, `previous
 ### Regras
 
 Endpoints disponíveis: `/api/artistas/` e `/api/albuns/` (listar, criar, ver, editar e apagar) e `/api/artistas/<id>/albuns/` (só listar). Nome de artista vazio ou já usado por outro artista, com qualquer caixa, responde 400. Ano de lançamento antes de 1900 ou depois do ano atual também, assim como nota que não seja um número inteiro de 0 a 10. O mesmo artista pode repetir um título em anos diferentes; repetir título e ano, ou ter dois álbuns sem ano com o mesmo título, responde 400. Apagar um artista que tem álbuns responde 409. `/api/albuns/?artista=<id>` lista só os álbuns desse artista; um id inexistente responde 400. `/api/albuns/?sem_nota=true` lista os álbuns sem nota ("quero ouvir") e `?sem_nota=false`, os com nota; outro valor responde 400. `/api/albuns/?genero=rock` lista os álbuns com esse gênero exato, sem diferenciar maiúsculas ("Indie Rock" fica de fora). `/api/albuns/?ordering=-nota` ordena da maior nota para a menor, com os álbuns sem nota no fim; também vale `ano_lancamento` e `titulo`, com ou sem `-`, e outro campo é ignorado. O título é ordenado sem diferenciar maiúsculas, e os empates saem por título.
+
+## Testando pelo navegador
+
+Com o servidor rodando, dá para usar a API sem `curl`, por três páginas. Todas usam o usuário criado com `createsuperuser`.
+
+### Admin do Django: `/admin/`
+
+Abra http://127.0.0.1:8000/admin/ e entre com usuário e senha. Só entra quem é da equipe (`is_staff`), e o `createsuperuser` já cria o usuário assim. Lá dá para listar, buscar, criar, editar e apagar artistas e álbuns, com as mesmas regras da API: nota inteira de 0 a 10, ano entre 1900 e o ano atual, nome de artista único, e `avaliado_em` preenchido sozinho quando a nota é dada ou muda.
+
+### API navegável: `/api/`
+
+Abra http://127.0.0.1:8000/api/ e clique em **Log in**, no canto superior direito. Depois do login, cada endpoint abre como uma página HTML, com os dados, os filtros e um formulário para criar ou editar (o formulário de escrita envia o token de CSRF sozinho).
+
+> **Login direto pela URL:** abrir http://127.0.0.1:8000/api-auth/login/ sem `?next=` leva, depois do login, a `/accounts/profile/`, que responde 404. É o endereço padrão do Django para depois do login, e o projeto não tem nada nele. O login funcionou: basta voltar para `/api/`. Para evitar o 404, entre pelo link **Log in** (ele já leva o `?next=`) ou use http://127.0.0.1:8000/api-auth/login/?next=/api/.
+
+### Swagger UI: `/api/docs/`
+
+A documentação interativa da API, gerada do schema OpenAPI (`/api/schema/`). As duas páginas também exigem login: sem credencial, respondem 401.
+
+1. Entre por sessão em http://127.0.0.1:8000/api-auth/login/?next=/api/docs/. Depois do login, o Swagger abre direto.
+2. Clique em **Authorize** e, em `tokenAuth`, digite `Token <chave>`, com o prefixo `Token` e um espaço (a chave vem de `POST /api/token/`, veja "Como usar"). Clique em **Authorize** e feche a janela.
+3. Abra `GET /api/albuns/`, clique em **Try it out**, preencha `sem_nota` com `true` e clique em **Execute**. A resposta deve ser 200, com a lista "quero ouvir".
+
+O `curl` que aparece acima da resposta mostra o header `Authorization: Token ...`: é o token, e não a sessão, que autentica o request. O Swagger UI carrega o JavaScript e o CSS de um CDN, então a página precisa de internet para abrir.
 
 ## Testes
 

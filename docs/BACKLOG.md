@@ -29,7 +29,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-18. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-19. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -60,10 +60,10 @@ Atualizado em 2026-12-18. Detalhes de cada sessão em [progresso.md](progresso.m
 | T27 | Concluída (PR #47) |
 | T28 | Concluída (PR #48) |
 | T29 | Concluída (PR #49) |
-| T30 | Concluída |
-| T31 | **Próxima** |
+| T30 | Concluída (PR #51) |
+| T31 | Concluída |
 | T32 | Em espera: o `simplejwt` ainda não suporta o Django 6.1 |
-| T33 | Pendente (antes da T24) |
+| T33 | **Próxima** (antes da T24) |
 | T24 | Pendente (depois da T33) |
 | T34 a T40 | Pendentes (depois da T24) |
 
@@ -423,9 +423,9 @@ Adicionar `drf-spectacular` com versão exata ao `requirements.txt` e ao `INSTAL
 ### T31 – Documentar as interfaces de teste
 **Requisitos:** RNF03, RNF09 · **Depende de:** T25 a T30
 
-- [ ] O README tem uma seção "Testando pelo navegador": como entrar no admin, na API navegável (`/api-auth/login/`) e no Swagger (`/api/docs/`).
-- [ ] O CLAUDE.md lista as classes de autenticação globais, o `drf-spectacular` e as rotas novas.
-- [ ] O CHANGELOG registra a E7.
+- [x] O README tem uma seção "Testando pelo navegador": como entrar no admin, na API navegável (`/api-auth/login/`) e no Swagger (`/api/docs/`).
+- [x] O CLAUDE.md lista as classes de autenticação globais, o `drf-spectacular` e as rotas novas.
+- [x] O CHANGELOG registra a E7.
 
 ---
 

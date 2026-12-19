@@ -51,7 +51,7 @@ python manage.py spectacular --validate --file /tmp/schema.yaml   # valida o sch
 
 - `setup/` – projeto Django (`settings.py`, `urls.py`).
 - `biblioteca/` – o único app: models, serializers, views, filtros e testes.
-- Rotas da API sob `/api/` via `DefaultRouter` em `biblioteca/urls.py` (incluído em `setup/urls.py`). Token em `POST /api/token/` (`obtain_auth_token`). Login por sessão, para a API navegável, em `/api-auth/`. Schema OpenAPI em `/api/schema/`.
+- Rotas da API sob `/api/` via `DefaultRouter` em `biblioteca/urls.py` (incluído em `setup/urls.py`). Token em `POST /api/token/` (`obtain_auth_token`). Login por sessão, para a API navegável, em `/api-auth/`. Schema OpenAPI em `/api/schema/` (rota `schema`) e Swagger UI em `/api/docs/` (rota `swagger_ui`), os dois com autenticação. Admin do Django em `/admin/`.
 - Todo `router.register` passa `basename` explícito, no singular e minúsculo, sem acento (`basename="artista"`, `basename="album"`). Os nomes das rotas saem dele (`artista-list`, `album-detail`) e os testes usam esses nomes com `reverse()`.
 
 ## Convenções

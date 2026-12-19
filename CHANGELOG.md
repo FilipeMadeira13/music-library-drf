@@ -18,6 +18,18 @@ Mudanças fora de uma tarefa do backlog.
 - Docs: progresso.md ganha a sessão de 2026-12-10 (T22, T23 e E7). Este CHANGELOG move para os blocos das tarefas as entradas que tinham ficado em "Não lançado" (ADRs 0007 e 0009, pacote de testes, docs da T06 e da T10).
 - Docs: o CLAUDE.md passa a ter, em "Convenções", que o schema exige autenticação (`SERVE_PERMISSIONS`) e que uma view com resposta diferente do `serializer_class` precisa de `extend_schema` e de teste em `test_schema.py` (ADR 0013). Em "Testes", inclui os testes por sessão e os do admin (`TestCase` com `force_login`).
 - Docs: o "Estado atual" do README cita o admin (T25) e as regras de nota, ano e nome único aplicadas nele (T26); em "Regras de negócio", o CLAUDE.md diz que nota e ano ficam em `biblioteca/validators.py` e não devem ser repetidos no serializer (ADR 0011).
+- Docs: o status da T30 no BACKLOG cita o PR #51, e a linha do admin em "Como rodar", no README, remete à seção "Testando pelo navegador" (`/sincronizar-docs`).
+
+## T31 – Documentar as interfaces de teste – 2026-12-19
+
+Fecha o épico E7 (interfaces de teste: T25 a T31). Agora a API pode ser usada pelo navegador de três formas, todas com o usuário do `createsuperuser`: o admin do Django em `/admin/` (T25 a T27), a API navegável com login por sessão em `/api-auth/` (T28) e o Swagger UI em `/api/docs/`, gerado do schema OpenAPI em `/api/schema/` (T29 e T30). A autenticação global passa a ser `TokenAuthentication` e depois `SessionAuthentication`, e sem credencial a resposta continua 401.
+
+### Adicionado
+- T31: seção "Testando pelo navegador" no README, com o admin, a API navegável e o Swagger (inclusive o "Authorize" com `Token <chave>` e um "Try it out").
+- T31: o README explica que o login em `/api-auth/login/` sem `?next=` termina em 404 (`/accounts/profile/`) e como evitar. O `LOGIN_REDIRECT_URL` não foi definido: a T31 só documenta.
+
+### Alterado
+- T31: em "Estrutura", o CLAUDE.md cita o Swagger em `/api/docs/`, o admin em `/admin/` e os nomes das rotas `schema` e `swagger_ui`. No README, o "Estado atual" cita o Swagger.
 
 ## T30 – Swagger UI – 2026-12-18
 
