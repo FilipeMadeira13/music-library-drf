@@ -3,24 +3,18 @@
 Diário curto das sessões: o que foi feito, onde paramos e o que vem depois.
 Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill `/encerrar-sessao` faz isso.
 
-## 2026-12-17
+## 2026-12-19
 
 ### Feito
-- **Docs e épico E8:** `3194199` progresso de 2026-12-12 e correção de inconsistências (PR #46, merge `a26581c`); `15100df` épico E8 no BACKLOG (T32 a T40) e requisitos de produção (entrou pelo PR #47).
-- **T27 – `avaliado_em` pelo admin** concluída (PR #47, merge `203ce0e`).
-  - `b91236b` T27: preenche `avaliado_em` pelo admin. A regra da T15 vira `calcular_avaliado_em` (`biblioteca/avaliacao.py`), usada pelo serializer e pelo `AlbumAdmin.save_model`.
-  - `2168f46` T27: status no BACKLOG.
-- **T32 (JWT) em espera:** o `simplejwt` 5.5.1 declara suporte até o Django 5.2, e os testes da branch principal vão até o 6.0. Não foi testado na prática no 6.1.
-- **T28 – API navegável com login por sessão** concluída (PR #48, merge `4c383ec`).
-  - `5f21d2a` T28: `SessionAuthentication` depois da `TokenAuthentication`, login em `/api-auth/`, testes em `test_sessao.py` e ADR 0012.
-  - `1de4609` Docs: a T32 deixa de bloquear a T24 e a T39; os CA da T29 e da T30 passam a citar a `TokenAuthentication`.
-  - `b7ab3e8` T28: status no BACKLOG.
-- **T29 – Schema OpenAPI** concluída (PR #49, merge `5d820fb`).
-  - `78f9861` T29: `drf-spectacular` 0.30.0, schema em `/api/schema/` com autenticação, `extend_schema` para corrigir `/api/artistas/{id}/albuns/`, `sem_nota` e `ordering`, e testes em `test_schema.py`.
-  - `082ed1f` T29: status no BACKLOG.
-- Esta entrada foi commitada em 2026-12-18, na branch `docs-progresso-t29`, junto com a ADR 0013 (por que usar o `drf-spectacular` no Django 6.1), as linhas dela no CHANGELOG e a sincronização do CLAUDE.md (`/sincronizar-docs`).
+- **T30 – Swagger UI** concluída em 2026-12-18 (PR #51, merge `ff0e549`).
+  - `05283c4` T30: `SpectacularSwaggerView` em `/api/docs/` (rota `swagger_ui`), testes `SwaggerUITests` em `test_sessao.py` (200 em HTML com sessão, 401 com `WWW-Authenticate: Token`) e `test_declara_token_e_sessao_como_seguranca` em `test_schema.py`. O "Authorize" com `Token <chave>` e o "Try it out" de `?sem_nota=true` foram conferidos à mão (200).
+- **T31 – Documentar as interfaces de teste** concluída (PR #52, merge `acf33ff`). Fecha o épico E7.
+  - `35479a8` T31: seção "Testando pelo navegador" no README (admin, API navegável e Swagger), "Estado atual" do README em 4 linhas, rotas `/api/docs/` e `/admin/` no CLAUDE.md, bloco da T31 no CHANGELOG com o resumo da E7. Entraram junto duas correções do `/sincronizar-docs`: o status da T30 cita o PR #51 e a linha do admin no README remete à seção nova.
+- **Login sem `?next=`:** decidido documentar o 404 em `/accounts/profile/` no README, sem definir `LOGIN_REDIRECT_URL` (registrado no CHANGELOG da T31).
+- A `main` local foi atualizada com o GitHub antes de criar cada branch, e a migração `0007` já aparece aplicada no `db.sqlite3` local (`showmigrations`).
 
 ### Anteriores
+- **2026-12-17** – T27: `b91236b` e `2168f46` (PR #47, merge `203ce0e`), com `3194199` progresso de 2026-12-12 (PR #46, merge `a26581c`) e `15100df` épico E8. T32 em espera (`simplejwt` sem suporte ao Django 6.1). T28: `5f21d2a`, `1de4609` e `b7ab3e8` (PR #48, merge `4c383ec`); ADR 0012. T29: `78f9861` e `082ed1f` (PR #49, merge `5d820fb`). Fechamento commitado em 2026-12-18: `e596ea6` e `812ffdb`, com a ADR 0013 (PR #50, merge `97722e0`).
 - **2026-12-12** – T26: `94e2ac7` validadores reutilizáveis de nota e ano e `4f72044` status (PR #37, merge `cf5275f`); ADR 0011.
 - **2026-12-11** – Escrita em `c390e40` (PR #35, merge `036425a`): progresso de 2026-12-10 e limpeza do CHANGELOG. T25: `8600f4a` `.gitignore` ignora `.vscode/` e `1cd1981` registra `Artista` e `Album` no admin (PR #36, merge `fc1996a`). Não houve entrada própria no progresso.
 - **2026-12-10** – `70a4977` progresso de 2026-12-09. T22: `2e78ab4` álbuns de um artista e `48c9db3` status (PRs #31 e #32, merges `66faa68` e `09a464b`). T23: `f418c8a` README com `curl` e `53ff2e3` status (PR #33, merge `54eb8f2`). E7 no backlog: `3184857` (PR #34, merge `c93bde6`).
@@ -36,23 +30,22 @@ Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill
 - **2026-11-26** – T01: `d768eac` first commit; `128e7df` `SECRET_KEY` no `.env` e README. T02: `864ae6a` lê `DJANGO_SECRET_KEY` do ambiente (PR #1, merge `7e9b12f`).
 
 ### Onde paramos
-- PRs até o #49 mergeados; `origin/main` em `5d820fb`. A `main` local está em `fc1996a` (falta `git pull`), e a branch atual é a `t29-schema`, já mergeada.
-- `python manage.py test`: 127 testes, OK (rodado no fechamento).
-- A migração `0007` (T26) **não está aplicada no `db.sqlite3` local**: falta rodar `python manage.py migrate`. Ela não tem SQL, então a API funciona sem ela, mas o `runserver` avisa.
-- E0 a E5 concluídas. Da E6, a T23 está feita e a T24 fica para depois da E7 e da T33. Da E7, faltam a T30 e a T31. Da E8, a T32 está em espera.
-- Abrir `/api-auth/login/` sem `?next=` leva a `/accounts/profile/` (404) depois do login. Pelo link da API navegável, não acontece.
+- PRs até o #52 mergeados; `origin/main` em `acf33ff`. A `main` local está em `ff0e549` (falta o merge do PR #52), e a branch atual é a `t31-docs`, já mergeada.
+- `python manage.py test`: 130 testes, OK (rodado no fechamento).
+- E0 a E5 e E7 concluídas. Da E6, a T23 está feita e a T24 fica para depois da T33. Da E8, a T32 está em espera e a T33 é a próxima.
 - O schema não mostra o limite de 1900 ao ano atual em `ano_lancamento` (ADR 0013).
 - Um ano negativo responde com duas mensagens em `ano_lancamento`: a do validador e a padrão do DRF (ADR 0011). Nenhum CA cobre esse caso.
-- Nesta máquina, o `git push`/`fetch` por SSH falha no Claude Code, porque a chave pede senha. Os pushes da sessão foram feitos por HTTPS com o token do `gh`, sem mudar o remote.
+- Nesta máquina, o `git push`/`fetch` por SSH falha no Claude Code, porque a chave pede senha. Os pushes e a atualização da `main` foram feitos por HTTPS com o token do `gh`, sem mudar o remote.
 - `?ordering=nome` nos artistas ainda diferencia a caixa (limitação aceita na ADR 0005).
 - O Black não está instalado no `.venv` (ADR 0004): o limite de 88 caracteres é conferido à mão. `test_login.py:15` tem 89 caracteres (anterior à T26).
+- O Swagger UI carrega os arquivos de um CDN: sem internet, `/api/docs/` não abre.
 
 ### Próximos passos
-1. Commitar este fechamento, atualizar a `main` local (`git checkout main && git pull`) e rodar `python manage.py migrate`.
-2. **T30 – Swagger UI**: branch `t30-swagger`. `SpectacularSwaggerView` em `/api/docs/`. CA: logado por sessão → 200 em HTML; sem credencial → 401; o schema declara `tokenAuth` e `cookieAuth`; conferido à mão, em "Authorize", com `Token <chave>`, o "Try it out" de `GET /api/albuns/?sem_nota=true` → 200.
-3. Depois: T31 (documentar as interfaces de teste), T33 (busca) e T24 (roteiro de aceite).
-4. Opcional: apagar as branches locais já mergeadas (`t25-admin`, `t26-validadores`, `t27-avaliado-em-admin`, `t28-sessao`, `docs-progresso-changelog`, `docs-progresso-t26`, `backlog-e8-producao`).
+1. Commitar este fechamento numa branch de docs e atualizar a `main` local.
+2. **T33 – Busca por texto (`?search=`)**: branch `t33-busca`. `SearchFilter` com `titulo` e `artista__nome` nos álbuns e `nome` nos artistas (o `AlbumViewSet` define os próprios `filter_backends`). CA: `?search=computer` acha "OK Computer", `?search=radiohead` acha os álbuns do artista, `/api/artistas/?search=radio` acha "Radiohead", funciona junto com filtros, ordenação e paginação, e o README mostra um exemplo.
+3. Depois: T24 (roteiro de aceite) e o resto da E8 (T34 em diante).
+4. Opcional: apagar as branches locais já mergeadas (`t25-admin` a `t31-docs`, `docs-progresso-changelog`, `docs-progresso-t26`, `docs-progresso-t29`, `backlog-e8-producao`).
 
 ### Dúvidas em aberto
 - **Testes da T03:** aprovado escrever um teste de configuração; ainda não foi escrito.
-- **Login sem `?next=`:** definir `LOGIN_REDIRECT_URL = "/api/"` resolveria o 404. Não está em nenhum CA; decidir até a T31, que vai documentar o login no README.
+- Resolvida: **login sem `?next=`**. Na T31, o 404 foi documentado no README e o `LOGIN_REDIRECT_URL` não foi definido (CHANGELOG da T31).
