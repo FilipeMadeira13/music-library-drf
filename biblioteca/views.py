@@ -1,7 +1,7 @@
 from django.db.models import ProtectedError
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
-from rest_framework import status, viewsets
+from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -14,6 +14,7 @@ from biblioteca.serializers import AlbumSerializer, ArtistaSerializer
 class ArtistaViewSet(viewsets.ModelViewSet):
     queryset = Artista.objects.all()
     serializer_class = ArtistaSerializer
+    search_fields = ["nome"]
 
     def destroy(self, request: Request, *args, **kwargs) -> Response:
         # O on_delete=PROTECT já impede a remoção; aqui o erro só vira uma resposta.
@@ -67,7 +68,12 @@ class AlbumViewSet(viewsets.ModelViewSet):
     queryset = Album.objects.all()
     serializer_class = AlbumSerializer
     # Troca só o OrderingFilter global: o dos álbuns desempata e ignora a caixa.
-    filter_backends = [DjangoFilterBackend, AlbumOrderingFilter]
+    filter_backends = [
+        DjangoFilterBackend,
+        filters.SearchFilter,
+        AlbumOrderingFilter,
+    ]
     filterset_class = AlbumFilter
+    search_fields = ["titulo", "artista__nome"]
     # Sem esta lista, o OrderingFilter aceitaria qualquer campo do serializer.
     ordering_fields = ["nota", "ano_lancamento", "titulo"]

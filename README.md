@@ -3,7 +3,7 @@
 API REST em Django + Django REST Framework para cadastrar álbuns, dar notas e organizá-los por artista.
 
 > Estado atual: CRUD de artistas e álbuns em `/api/`, com autenticação por token, notas de 0 a 10 e a data da avaliação.
-> A lista de álbuns pode ser filtrada (artista, sem nota, gênero), ordenada e paginada (veja "Regras").
+> A lista de álbuns pode ser filtrada (artista, sem nota, gênero), ordenada e paginada, e a busca por texto (`?search=`) vale para álbuns e artistas (veja "Regras").
 > Também dá para usar pelo navegador: admin do Django, API navegável e Swagger UI em `/api/docs/` (veja "Testando pelo navegador").
 > Roda localmente, com SQLite.
 
@@ -116,6 +116,12 @@ curl "http://127.0.0.1:8000/api/albuns/?ordering=-nota" -H "Authorization: Token
 curl "http://127.0.0.1:8000/api/albuns/?genero=rock&sem_nota=false&ordering=-ano_lancamento" \
   -H "Authorization: Token $TOKEN"
 
+# Busca por parte do título ou do nome do artista (combina com os filtros e a ordenação)
+curl "http://127.0.0.1:8000/api/albuns/?search=radiohead" -H "Authorization: Token $TOKEN"
+
+# Busca de artistas por parte do nome
+curl "http://127.0.0.1:8000/api/artistas/?search=radio" -H "Authorization: Token $TOKEN"
+
 # Todos os álbuns de um artista, por título
 curl http://127.0.0.1:8000/api/artistas/1/albuns/ -H "Authorization: Token $TOKEN"
 ```
@@ -124,7 +130,7 @@ As listas são paginadas de 20 em 20: a resposta traz `count`, `next`, `previous
 
 ### Regras
 
-Endpoints disponíveis: `/api/artistas/` e `/api/albuns/` (listar, criar, ver, editar e apagar) e `/api/artistas/<id>/albuns/` (só listar). Nome de artista vazio ou já usado por outro artista, com qualquer caixa, responde 400. Ano de lançamento antes de 1900 ou depois do ano atual também, assim como nota que não seja um número inteiro de 0 a 10. O mesmo artista pode repetir um título em anos diferentes; repetir título e ano, ou ter dois álbuns sem ano com o mesmo título, responde 400. Apagar um artista que tem álbuns responde 409. `/api/albuns/?artista=<id>` lista só os álbuns desse artista; um id inexistente responde 400. `/api/albuns/?sem_nota=true` lista os álbuns sem nota ("quero ouvir") e `?sem_nota=false`, os com nota; outro valor responde 400. `/api/albuns/?genero=rock` lista os álbuns com esse gênero exato, sem diferenciar maiúsculas ("Indie Rock" fica de fora). `/api/albuns/?ordering=-nota` ordena da maior nota para a menor, com os álbuns sem nota no fim; também vale `ano_lancamento` e `titulo`, com ou sem `-`, e outro campo é ignorado. O título é ordenado sem diferenciar maiúsculas, e os empates saem por título.
+Endpoints disponíveis: `/api/artistas/` e `/api/albuns/` (listar, criar, ver, editar e apagar) e `/api/artistas/<id>/albuns/` (só listar). Nome de artista vazio ou já usado por outro artista, com qualquer caixa, responde 400. Ano de lançamento antes de 1900 ou depois do ano atual também, assim como nota que não seja um número inteiro de 0 a 10. O mesmo artista pode repetir um título em anos diferentes; repetir título e ano, ou ter dois álbuns sem ano com o mesmo título, responde 400. Apagar um artista que tem álbuns responde 409. `/api/albuns/?artista=<id>` lista só os álbuns desse artista; um id inexistente responde 400. `/api/albuns/?sem_nota=true` lista os álbuns sem nota ("quero ouvir") e `?sem_nota=false`, os com nota; outro valor responde 400. `/api/albuns/?genero=rock` lista os álbuns com esse gênero exato, sem diferenciar maiúsculas ("Indie Rock" fica de fora). `/api/albuns/?search=radiohead` busca o texto em qualquer parte do título ou do nome do artista, e `/api/artistas/?search=radio`, no nome do artista, sem diferenciar maiúsculas. `/api/albuns/?ordering=-nota` ordena da maior nota para a menor, com os álbuns sem nota no fim; também vale `ano_lancamento` e `titulo`, com ou sem `-`, e outro campo é ignorado. O título é ordenado sem diferenciar maiúsculas, e os empates saem por título.
 
 ## Testando pelo navegador
 
