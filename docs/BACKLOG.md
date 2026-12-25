@@ -29,7 +29,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-19. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-25. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -63,8 +63,8 @@ Atualizado em 2026-12-19. Detalhes de cada sessão em [progresso.md](progresso.m
 | T30 | Concluída (PR #51) |
 | T31 | Concluída (PR #52) |
 | T32 | Em espera: o `simplejwt` ainda não suporta o Django 6.1 |
-| T33 | **Próxima** (antes da T24) |
-| T24 | Pendente (depois da T33) |
+| T33 | Concluída na branch `t33-busca` (falta o PR) |
+| T24 | **Próxima** |
 | T34 a T40 | Pendentes (depois da T24) |
 
 ## Definição de pronto (vale para todas as tarefas)
@@ -452,11 +452,11 @@ Conferir primeiro se o `djangorestframework-simplejwt` suporta o Django 6.1. Se 
 
 `SearchFilter` do DRF: `search_fields` com `titulo` e `artista__nome` nos álbuns e com `nome` nos artistas. O `AlbumViewSet` define os próprios `filter_backends`, então o `SearchFilter` precisa entrar lá também.
 
-- [ ] `/api/albuns/?search=computer` encontra "OK Computer".
-- [ ] `/api/albuns/?search=radiohead` encontra os álbuns do artista.
-- [ ] `/api/artistas/?search=radio` encontra "Radiohead".
-- [ ] A busca funciona junto com filtros, ordenação e paginação.
-- [ ] O README mostra um exemplo.
+- [x] `/api/albuns/?search=computer` encontra "OK Computer".
+- [x] `/api/albuns/?search=radiohead` encontra os álbuns do artista.
+- [x] `/api/artistas/?search=radio` encontra "Radiohead".
+- [x] A busca funciona junto com filtros, ordenação e paginação.
+- [x] O README mostra um exemplo.
 
 ### T34 – Trocar SQLite por PostgreSQL
 **Requisitos:** RNF02, RNF07, RF14 · **Issue:** #38 · **Depende de:** T24

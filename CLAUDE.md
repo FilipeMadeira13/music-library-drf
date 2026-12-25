@@ -58,7 +58,7 @@ python manage.py spectacular --validate --file /tmp/schema.yaml   # valida o sch
 
 - **Português sem acento** em URLs, nomes de campos, parâmetros e nomes de models: `artistas`, `albuns`, `ano_lancamento`, `avaliado_em`, `sem_nota`. Mensagens de erro ao usuário em português com acento.
 - Segredos só por variável de ambiente (`DJANGO_SECRET_KEY`, carregada do `.env`). Nunca escreva chaves no código; `.env` e `db.sqlite3` não vão para o git.
-- Configuração global do DRF (`REST_FRAMEWORK` em `settings.py`): `TokenAuthentication` e depois `SessionAuthentication` (nessa ordem, para o 401 não virar 403; ADR 0012), `IsAuthenticated`, `PageNumberPagination` com `PAGE_SIZE = 20`, `DjangoFilterBackend` e `OrderingFilter`. Não sobrescreva isso por view sem motivo.
+- Configuração global do DRF (`REST_FRAMEWORK` em `settings.py`): `TokenAuthentication` e depois `SessionAuthentication` (nessa ordem, para o 401 não virar 403; ADR 0012), `IsAuthenticated`, `PageNumberPagination` com `PAGE_SIZE = 20`, `DjangoFilterBackend`, `SearchFilter` e `OrderingFilter`. Não sobrescreva isso por view sem motivo. O `AlbumViewSet` define os próprios `filter_backends` (por causa do `AlbumOrderingFilter`): um filtro global novo precisa entrar lá também.
 - Schema (`drf-spectacular`): `SERVE_PERMISSIONS` exige autenticação nas rotas de documentação. Se a resposta de uma view não for a do `serializer_class` (ex.: uma `@action`), corrija com `extend_schema` e teste o conteúdo em `test_schema.py` (ADR 0013).
 - Localização: `LANGUAGE_CODE = "pt-br"`, `TIME_ZONE = "America/Fortaleza"`, `USE_TZ = True` (RNF08). As mensagens padrão do Django/DRF saem em português (ex.: `"Este campo é obrigatório."`); testes que conferem essas mensagens devem esperar o texto em português.
 - `INSTALLED_APPS` deve conter `rest_framework`, `rest_framework.authtoken` (caminho completo), `django_filters`, `drf_spectacular` e `biblioteca.apps.BibliotecaConfig`.
@@ -80,7 +80,7 @@ Campos e constraints: BACKLOG T05 e T09. `avaliado_em` é somente leitura na API
 
 ## Consulta de álbuns
 
-Filtros e ordenação: BACKLOG T17–T22 (um `AlbumFilter` do django-filter; `?artista=` inexistente → 400).
+Filtros, ordenação e busca: BACKLOG T17–T22 e T33 (um `AlbumFilter` do django-filter; `?artista=` inexistente → 400).
 
 ## Testes
 

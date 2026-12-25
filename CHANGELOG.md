@@ -20,6 +20,16 @@ Mudanças fora de uma tarefa do backlog.
 - Docs: o "Estado atual" do README cita o admin (T25) e as regras de nota, ano e nome único aplicadas nele (T26); em "Regras de negócio", o CLAUDE.md diz que nota e ano ficam em `biblioteca/validators.py` e não devem ser repetidos no serializer (ADR 0011).
 - Docs: o status da T30 no BACKLOG cita o PR #51, e a linha do admin em "Como rodar", no README, remete à seção "Testando pelo navegador" (`/sincronizar-docs`).
 
+## T33 – Busca por texto – 2026-12-25
+
+### Adicionado
+- T33: `?search=` em `/api/albuns/` (por parte do título ou do nome do artista) e em `/api/artistas/` (por parte do nome), com o `SearchFilter` do DRF. Funciona junto com os filtros, a ordenação e a paginação.
+- T33: testes `BuscaAlbumTests` e `BuscaArtistaTests` em `test_api.py`.
+- T33: exemplos de busca no README, que também cita o `?search=` em "Estado atual" e em "Regras".
+
+### Alterado
+- T33: o `SearchFilter` entra em `DEFAULT_FILTER_BACKENDS` e nos `filter_backends` do `AlbumViewSet`, que não usa a lista global. O CLAUDE.md registra os dois lugares.
+
 ## T31 – Documentar as interfaces de teste – 2026-12-19
 
 Fecha o épico E7 (interfaces de teste: T25 a T31). Agora a API pode ser usada pelo navegador de três formas, todas com o usuário do `createsuperuser`: o admin do Django em `/admin/` (T25 a T27), a API navegável com login por sessão em `/api-auth/` (T28) e o Swagger UI em `/api/docs/`, gerado do schema OpenAPI em `/api/schema/` (T29 e T30). A autenticação global passa a ser `TokenAuthentication` e depois `SessionAuthentication`, e sem credencial a resposta continua 401.

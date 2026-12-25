@@ -1262,3 +1262,106 @@ class AlbunsDoArtistaTests(APITestCase):
         resposta = self.client.get(self.url)
 
         self.assertEqual(resposta.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class BuscaAlbumTests(APITestCase):
+    """T33: ?search= na lista de álbuns, por título e nome do artista."""
+
+    def setUp(self) -> None:
+        self.url = reverse("album-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.radiohead = Artista.objects.create(nome="Radiohead")
+        self.yes = Artista.objects.create(nome="Yes")
+        # Cada álbum fica de fora de pelo menos um filtro, menos os esperados.
+        for titulo, artista, genero, nota in [
+            ("OK Computer", self.radiohead, "Rock", 10),
+            ("In Rainbows", self.radiohead, "Rock", 9),
+            ("Kid A", self.radiohead, "Rock", None),
+            ("Amnesiac", self.radiohead, "Experimental", 8),
+            ("Fragile", self.yes, "ROCK", 8),
+            ("Drama", self.yes, "Rock", None),
+            ("90125", self.yes, "Pop", None),
+        ]:
+            Album.objects.create(
+                titulo=titulo, artista=artista, genero=genero, nota=nota
+            )
+
+    def listar(self, parametros: dict) -> dict:
+        """Lista os álbuns com os parâmetros dados e devolve o corpo da resposta."""
+        resposta = self.client.get(self.url, parametros)
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        return resposta.data
+
+    def listar_titulos(self, **parametros) -> list[str]:
+        """Lista os álbuns com os parâmetros dados e devolve os títulos."""
+        return [album["titulo"] for album in self.listar(parametros)["results"]]
+
+    def test_buscar_computer_acha_ok_computer(self):
+        """?search=computer encontra o álbum por parte do título, sem ver a caixa."""
+        titulos = self.listar_titulos(search="computer")
+
+        self.assertEqual(titulos, ["OK Computer"])
+
+    def test_buscar_radiohead_acha_os_albuns_da_banda(self):
+        """?search=radiohead encontra os álbuns pelo nome do artista."""
+        titulos = self.listar_titulos(search="radiohead")
+
+        self.assertEqual(titulos, ["Amnesiac", "In Rainbows", "Kid A", "OK Computer"])
+
+    def test_paginacao_conta_so_os_filtrados(self):
+        """?search= funciona junto com filtros, ordenação e paginação."""
+        for numero in range(1, 26):
+            Album.objects.create(
+                titulo=f"Ao vivo {numero:02d}",
+                artista=self.radiohead,
+                genero="Rock",
+                nota=numero % 11,
+            )
+        parametros = {
+            "search": "radio",
+            "sem_nota": "false",
+            "genero": "rock",
+            "ordering": "-nota",
+        }
+
+        primeira = self.listar(parametros)
+        segunda = self.client.get(primeira["next"]).data
+
+        self.assertEqual(primeira["count"], 27)
+        self.assertEqual(len(primeira["results"]), 20)
+        self.assertEqual(len(segunda["results"]), 7)
+        self.assertIsNone(segunda["next"])
+
+        albuns = primeira["results"] + segunda["results"]
+        notas = [album["nota"] for album in albuns]
+
+        self.assertEqual(notas, sorted(notas, reverse=True))
+        self.assertEqual(len({album["id"] for album in albuns}), 27)
+
+
+class BuscaArtistaTests(APITestCase):
+    """T33: ?search= na lista de artistas, por nome."""
+
+    def setUp(self) -> None:
+        self.url = reverse("artista-list")
+        user = User.objects.create_user(
+            username="teste", password=secrets.token_urlsafe(12)
+        )
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        Artista.objects.create(nome="Radiohead")
+        Artista.objects.create(nome="Yes")
+
+    def test_buscar_radio_acha_radiohead(self):
+        """?search=radio encontra o artista por parte do nome."""
+        resposta = self.client.get(self.url, {"search": "radio"})
+
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+
+        artistas = [artista["nome"] for artista in resposta.data["results"]]
+
+        self.assertEqual(artistas, ["Radiohead"])
