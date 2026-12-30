@@ -96,3 +96,6 @@ Filtros, ordenação e busca: BACKLOG T17–T22 e T33 (um `AlbumFilter` do djang
 - Quando eu pedir ajuda, dê primeiro uma dica ou faça uma pergunta.
 - Revise meu código apontando o problema e o motivo; eu faço a correção.
 - Só escreva código completo se eu pedir "pode escrever".
+- Ciclo de cada tarefa: `/iniciar-sessao`, `/planejar-tarefa`, testes e `/revisar-testes`,
+  código (com `/dica` ou `/investigar-erro` se travar), `/code-review`,
+  `/explicar-codigo`, commit e `/encerrar-sessao`.

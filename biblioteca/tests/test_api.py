@@ -285,8 +285,9 @@ class ProtecaoArtistaTests(APITestCase):
 
     def test_409_mantem_artista_e_albuns(self):
         """Depois do 409, o artista e os álbuns continuam no banco."""
-        self.client.delete(self.url_detalhe)
+        resposta = self.client.delete(self.url_detalhe)
 
+        self.assertEqual(resposta.status_code, status.HTTP_409_CONFLICT)
         self.assertTrue(Artista.objects.filter(pk=self.rush.pk).exists())
         self.assertCountEqual(Album.objects.all(), self.albuns)
 
