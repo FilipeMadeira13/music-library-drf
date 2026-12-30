@@ -29,7 +29,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-25. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-29. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -63,7 +63,7 @@ Atualizado em 2026-12-25. Detalhes de cada sessão em [progresso.md](progresso.m
 | T30 | Concluída (PR #51) |
 | T31 | Concluída (PR #52) |
 | T32 | Em espera: o `simplejwt` ainda não suporta o Django 6.1 |
-| T33 | Concluída na branch `t33-busca` (falta o PR) |
+| T33 | Concluída (PR #54) |
 | T24 | **Próxima** |
 | T34 a T40 | Pendentes (depois da T24) |
 
