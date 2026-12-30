@@ -19,6 +19,8 @@ class AdminTests(TestCase):
         self.client.force_login(superusuario)
         self.artista = Artista.objects.create(nome="Radiohead")
         self.album = Album.objects.create(titulo="OK Computer", artista=self.artista)
+        Album.objects.create(titulo="The Bends", artista=self.artista)
+        Album.objects.create(titulo="In Rainbows", artista=self.artista)
 
     def test_lista_e_adicao_respondem_200(self):
         """A lista e a tela de adição dos dois models respondem 200."""
