@@ -29,7 +29,7 @@ Baseado em [REQUIREMENTS.md](REQUIREMENTS.md). Cada tarefa leva cerca de 1h e te
 
 ## Status
 
-Atualizado em 2026-12-29. Detalhes de cada sessão em [progresso.md](progresso.md).
+Atualizado em 2026-12-31. Detalhes de cada sessão em [progresso.md](progresso.md).
 
 | Tarefa | Status |
 |---|---|
@@ -64,7 +64,7 @@ Atualizado em 2026-12-29. Detalhes de cada sessão em [progresso.md](progresso.m
 | T31 | Concluída (PR #52) |
 | T32 | Em espera: o `simplejwt` ainda não suporta o Django 6.1 |
 | T33 | Concluída (PR #54) |
-| T24 | **Próxima** |
+| T24 | CA cumpridos na branch `t24-aceite`; falta o PR |
 | T34 a T40 | Pendentes (depois da T24) |
 
 ## Definição de pronto (vale para todas as tarefas)
@@ -340,13 +340,13 @@ Criar um `AlbumFilter` (django-filter) ligado ao `AlbumViewSet`.
 ### T24 – Roteiro de aceite e cobertura dos testes
 **Requisitos:** RNF06, "Como sei que funciona" · **Depende de:** T01 a T23, E7 (T25 a T31) e T33
 
-- [ ] Roteiro manual executado com sucesso (com `curl` ou pelo Swagger):
+- [x] Roteiro manual executado com sucesso (com `curl` ou pelo Swagger):
   - Cadastrar um artista e alguns álbuns dele usando um token.
   - Dar nota a um álbum; as notas 7.5, 11 e -1 são recusadas.
   - Ver a lista "quero ouvir" (`?sem_nota=true`) e os álbuns por nota (`?ordering=-nota`).
   - Ver todos os álbuns de um artista (`/api/artistas/<id>/albuns/`).
-- [ ] Existe pelo menos um teste para cada regra de negócio: nota (T14), unicidade (T07, T13), data de avaliação (T15), proteção do artista (T16) e regras no admin (T26, T27).
-- [ ] `python manage.py test` passa.
+- [x] Existe pelo menos um teste para cada regra de negócio: nota (T14), unicidade (T07, T13), data de avaliação (T15), proteção do artista (T16) e regras no admin (T26, T27).
+- [x] `python manage.py test` passa.
 
 ---
 

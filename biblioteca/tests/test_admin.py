@@ -5,6 +5,7 @@ from unittest.mock import patch
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone as tz
 
 from biblioteca.models import Album, Artista
 
@@ -21,6 +22,9 @@ class AdminTests(TestCase):
         self.album = Album.objects.create(titulo="OK Computer", artista=self.artista)
         Album.objects.create(titulo="The Bends", artista=self.artista)
         Album.objects.create(titulo="In Rainbows", artista=self.artista)
+        Album.objects.create(
+            titulo="Pablo Honey", artista=self.artista, ano_lancamento=1993
+        )
 
     def test_lista_e_adicao_respondem_200(self):
         """A lista e a tela de adição dos dois models respondem 200."""
@@ -84,6 +88,52 @@ class AdminTests(TestCase):
             ["A nota deve ser um número inteiro de 0 a 10."],
         )
         self.assertFalse(Album.objects.filter(titulo="Kid A").exists())
+
+    def test_ano_invalido_mostra_erro_no_campo_ano_lancamento(self):
+        """T26: 1899 e o ano que vem dão erro no campo ano_lancamento."""
+        ano_atual = tz.localdate().year
+
+        for ano in [1899, (ano_atual + 1)]:
+            with self.subTest(ano=ano):
+                resposta = self.client.post(
+                    reverse("admin:biblioteca_album_add"),
+                    {
+                        "titulo": "Novo álbum",
+                        "artista": self.artista.pk,
+                        "ano_lancamento": ano,
+                    },
+                )
+
+                self.assertEqual(resposta.status_code, 200)
+                self.assertEqual(
+                    resposta.context["adminform"].form.errors["ano_lancamento"],
+                    [f"O ano de lançamento deve estar entre 1900 e {ano_atual}."],
+                )
+                self.assertFalse(Album.objects.filter(titulo="Novo álbum").exists())
+
+    def test_album_duplicado_mostra_erro_de_duplicacao(self):
+        """T13: título e ano repetidos, com outra caixa, dão erro no formulário."""
+        resposta = self.client.post(
+            reverse("admin:biblioteca_album_add"),
+            {
+                "titulo": "pABLo honey",
+                "artista": self.artista.pk,
+                "ano_lancamento": 1993,
+            },
+        )
+
+        quantidade = Album.objects.filter(
+            titulo__iexact="Pablo Honey",
+            artista=self.artista,
+            ano_lancamento=1993,
+        ).count()
+
+        self.assertEqual(quantidade, 1)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.context["adminform"].form.errors["__all__"],
+            ["Este artista já tem um álbum com esse título e ano de lançamento."],
+        )
 
 
 class AvaliadoEmAdminTests(TestCase):
