@@ -3,6 +3,35 @@
 Diário curto das sessões: o que foi feito, onde paramos e o que vem depois.
 Atualize ao encerrar cada sessão (a entrada mais recente fica no topo). A skill `/encerrar-sessao` faz isso.
 
+## 2026-12-30
+
+### T24 – Roteiro de aceite
+Executado à mão pelo Filipe no Swagger (`/api/docs/`), com token, no banco local. Artista usado: Sufjan Stevens. Resultado informado por ele em 2026-12-30: todos os passos deram certo.
+
+| Passo | Resultado esperado | Resultado |
+|---|---|---|
+| Cadastrar um artista (`POST /api/artistas/`) | 201 | OK |
+| Cadastrar alguns álbuns dele (`POST /api/albuns/`) | 201 | OK |
+| Dar nota a um álbum (`PATCH /api/albuns/<id>/`) | 200, com `avaliado_em` preenchido | OK |
+| Enviar as notas 7.5, 11 e -1 | 400 na chave `nota` | OK |
+| Ver a lista "quero ouvir" (`?sem_nota=true`) | 200, só álbuns sem nota | OK |
+| Ver os álbuns por nota (`?ordering=-nota`) | 200, da maior para a menor, sem nota no fim | OK |
+| Ver os álbuns do artista (`/api/artistas/<id>/albuns/`) | 200, só os álbuns dele | OK |
+
+### T24 – Regras de negócio e seus testes
+Arquivos em `biblioteca/tests/`. A tabela cita os testes principais de cada regra, não todos.
+
+| Regra | API (`test_api.py`) | Model (`test_models.py`) | Admin (`test_admin.py`) |
+|---|---|---|---|
+| Nota inteira de 0 a 10 (T14, T26) | `NotaAlbumTests` | `AlbumValidadoresTests.test_nota_fora_de_0_a_10_da_erro_na_chave_nota` | `AdminTests.test_nota_11_no_formulario_mostra_erro_no_campo_nota` |
+| Ano entre 1900 e o atual (T12, T26) | `AnoLancamentoAlbumTests` | `AlbumValidadoresTests.test_ano_fora_do_intervalo_da_erro_na_chave_ano_lancamento` | `AdminTests.test_ano_invalido_mostra_erro_no_campo_ano_lancamento` |
+| Nome de artista único (T07) | `ValidacaoNomeArtistaTests` | `ArtistaModelTests.test_nome_duplicado_levanta_erro_de_integridade` | `AdminTests.test_nome_duplicado_com_outra_caixa_mostra_erro` |
+| Título único por artista e ano (T13) | `TituloUnicoAlbumTests` | `AlbumModelTests.test_titulo_e_ano_duplicados_levantam_erro_de_integridade` e `test_titulo_duplicado_sem_ano_levanta_erro_de_integridade` | `AdminTests.test_album_duplicado_mostra_erro_de_duplicacao` (só com ano) |
+| `avaliado_em` automático (T15, T27) | `AvaliadoEmAlbumTests` | – (a regra não fica no model) | `AvaliadoEmAdminTests` |
+| Artista com álbuns não pode ser apagado (T16) | `ProtecaoArtistaTests` | `AlbumModelTests.test_apagar_artista_com_albuns_levanta_erro_de_protecao` | `AdminTests.test_apagar_artista_com_albuns_e_bloqueado` |
+
+Reforços possíveis no admin, fora dos CA: álbum duplicado sem ano, erros na tela de edição e ano válido salvo pelo formulário.
+
 ## 2026-12-29
 
 ### Feito

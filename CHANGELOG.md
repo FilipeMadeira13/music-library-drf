@@ -20,6 +20,12 @@ Mudanças fora de uma tarefa do backlog.
 - Docs: o "Estado atual" do README cita o admin (T25) e as regras de nota, ano e nome único aplicadas nele (T26); em "Regras de negócio", o CLAUDE.md diz que nota e ano ficam em `biblioteca/validators.py` e não devem ser repetidos no serializer (ADR 0011).
 - Docs: o status da T30 no BACKLOG cita o PR #51, e a linha do admin em "Como rodar", no README, remete à seção "Testando pelo navegador" (`/sincronizar-docs`).
 
+## T24 – Roteiro de aceite e cobertura dos testes – 2026-12-31
+
+### Adicionado
+- T24: testes do admin em `test_admin.py`: ano de lançamento inválido (1899 e o ano que vem) e álbum duplicado com outra caixa mostram o erro no formulário.
+- T24: o progresso.md registra o resultado do roteiro manual de aceite e uma tabela com os testes de cada regra de negócio.
+
 ## T33 – Busca por texto – 2026-12-25
 
 ### Adicionado
